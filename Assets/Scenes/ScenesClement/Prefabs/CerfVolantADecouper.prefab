@@ -320,6 +320,7 @@ GameObject:
   - component: {fileID: 900000954}
   - component: {fileID: 900000955}
   - component: {fileID: 900000960}
+  - component: {fileID: 900000970}
   - component: {fileID: 8025265296504862383}
   - component: {fileID: 5013865999086227852}
   m_Layer: 0
@@ -1007,7 +1008,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ObjetsDerriereChevalet
   attente: 2
-  profondeur: 0.6
   marge: 0.1
   hauteur: 0.5
 --- !u!114 &5013865999086227852
@@ -2484,7 +2484,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   newParent: {fileID: 900000402}
-  sonConnexion: {fileID: 8300000, guid: d14b106713a74b448bcab90869f1706e, type: 3}
+  sonConnexion: {fileID: 8300000, guid: 2f6b8d1e4a7c4b9e9d0a3c5e7f1b2d63, type: 3}
   fil: {fileID: 900000063}
 --- !u!145 &900000410
 SpringJoint:
@@ -2818,7 +2818,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   newParent: {fileID: 900000422}
-  sonConnexion: {fileID: 8300000, guid: d14b106713a74b448bcab90869f1706e, type: 3}
+  sonConnexion: {fileID: 8300000, guid: 2f6b8d1e4a7c4b9e9d0a3c5e7f1b2d63, type: 3}
   fil: {fileID: 900000113}
 --- !u!145 &900000430
 SpringJoint:
@@ -2875,3 +2875,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 900000022}
   m_LocalEulerAnglesHint: {x: 90, y: 180, z: 0}
+--- !u!114 &900000970
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 900000011}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7abadd57a74b4ce398a46344fa91d2f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  poignees:
+  - {fileID: 900000057}
+  - {fileID: 900000107}

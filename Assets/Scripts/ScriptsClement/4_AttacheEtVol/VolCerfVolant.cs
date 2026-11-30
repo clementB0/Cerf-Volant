@@ -57,6 +57,8 @@ public class VolCerfVolant : MonoBehaviour
     public bool Tombe => aTerre;
     // Il est tombé depuis assez longtemps : il attend que le joueur lève les deux poignées (MessageRelance affiche "Releve").
     public bool AttendRelance => aTerre && Time.time >= finDeChute;
+    // Les deux bouts de corde ont été accrochés au cerf-volant (Fusion les détruit en s'accrochant). Lu par PoigneesApresCordes.
+    public bool CordesAccrochees => boutCordeGauche == null && boutCordeDroite == null;
 
     private bool aTerre;
     private float finDeChute;
@@ -118,9 +120,7 @@ public class VolCerfVolant : MonoBehaviour
     {
         // Vérifier que les deux cordes sont accrochées
         // et que les deux poignées sont tenues.
-        bool cordesAccrochees =
-            boutCordeGauche == null &&
-            boutCordeDroite == null;
+        bool cordesAccrochees = CordesAccrochees;
 
         if (cordesAccrochees && cordeGaucheValidee && cordeDroiteValidee && !assemblageAnnonce)
         {
