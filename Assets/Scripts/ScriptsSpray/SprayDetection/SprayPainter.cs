@@ -5,6 +5,7 @@ using UnityEngine;
 [RequireComponent(typeof(SprayInput))]
 [RequireComponent(typeof(SprayColor))]
 [RequireComponent(typeof(SprayConeVFX))]
+// Distribue la couleur du jet aux surfaces fixes et à la coccinelle, selon le premier contact.
 public class SprayPainter : MonoBehaviour
 {
     [Header("Surfaces autorisées")]
@@ -68,6 +69,7 @@ public class SprayPainter : MonoBehaviour
 
     private void PaintCone(Transform origin)
     {
+        // Les rayons du cône traitent la coccinelle comme une cible mobile qui peut être masquée par le décor.
         float spread = Mathf.Tan(
             cone.ConeHalfAngle * Mathf.Deg2Rad
         );
@@ -116,6 +118,12 @@ public class SprayPainter : MonoBehaviour
 
             if (!found)
                 continue;
+
+            if (closestHit.collider.TryGetComponent<Coccinelle>(out var coccinelle))
+            {
+                coccinelle.RecevoirSpray(sprayColor.PaintColor);
+                continue;
+            }
 
             PaintableSurface surface =
                 closestHit.collider.GetComponent<PaintableSurface>();

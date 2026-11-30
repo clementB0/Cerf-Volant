@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
+// Gère le contact de la mine avec les zones de dessin et sa réaction sur la coccinelle.
 public class Pen : MonoBehaviour
 {
     [Header("Références")]
@@ -106,6 +107,15 @@ public class Pen : MonoBehaviour
                 point = pixel;
                 contact = impact;
                 distanceMin = distance;
+            }
+
+            // Si la mine touche d’abord la coccinelle, le papier ne reçoit aucun trait à cette image.
+            // La gomme continue de servir aux traits du papier.
+            var coccinelle = gomme ? null : Coccinelle.ContactCrayon(tip.position, contactTolerance, distanceMin);
+            if (coccinelle != null)
+            {
+                coccinelle.RecevoirCrayon(couleurMine);
+                zone = null;
             }
         }
 

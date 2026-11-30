@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
+// Gère le retrait du spray et le passage du dessin au montage.
 public class FinPeinture : MonoBehaviour
 {
     [SerializeField] private GameObject[] bombes;
@@ -17,6 +18,8 @@ public class FinPeinture : MonoBehaviour
     private float dureeFumee = 1.2f;
 
     private bool finLancee;
+    // Le spray cesse d’affecter la coccinelle dès la validation, avant la fin de l’animation de retrait.
+    public bool PeintureTerminee => finLancee;
     public bool DessinEnCours { get; private set; }
 
     public void TerminerPeinture()

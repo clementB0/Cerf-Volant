@@ -2,6 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
+// Fait disparaître le cutter puis rend les outils de peinture disponibles dans l’atelier.
 public class TransitionDecoupePeinture : MonoBehaviour
 {
     [Header("Outils")]
@@ -15,6 +16,7 @@ public class TransitionDecoupePeinture : MonoBehaviour
     [SerializeField, Min(0.1f)] private float dureeFumee = 1.2f;
 
     private bool transitionLancee;
+    public bool BombesDisponibles { get; private set; }
 
     private void Start()
     {
@@ -127,6 +129,8 @@ public class TransitionDecoupePeinture : MonoBehaviour
             if (bombe != null)
                 bombe.SetActive(true);
         }
+        // Les réactions au spray commencent quand les bombes deviennent utilisables.
+        BombesDisponibles = true;
     }
 
     private void CreerFumee(Vector3 position)
