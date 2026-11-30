@@ -3,7 +3,12 @@ guid: 7612e778c5473c4419588b6d935efb05
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: POIGNEE
+    second: {fileID: 2100000, guid: e7da2f93b0df49faabd96ecc81c0f66c, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
