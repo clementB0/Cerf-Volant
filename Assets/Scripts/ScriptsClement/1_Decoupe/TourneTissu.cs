@@ -33,6 +33,12 @@ public class TourneTissu : MonoBehaviour
         Partir(Orientation(pointLocal, VersLeJoueur()));
     }
 
+    // Pareil, mais tout de suite et sans saut (au début : le tissu arrive déjà dans le bon sens).
+    public void Placer(Vector3 pointLocal)
+    {
+        transform.localRotation = Orientation(pointLocal, VersLeJoueur());
+    }
+
     // Le mouvement final : à l'endroit, la tête du cerf-volant (le haut de la forme, y) pointée loin du joueur.
     // Il doit finir à l'endroit : la pièce découpée sera posée comme lui, et elle doit être à l'endroit pour la peinture.
     public void MettreFaceAuJoueur()

@@ -27,7 +27,7 @@ public class PatronPointilles : MonoBehaviour
     [SerializeField] private Collider plateauVfx;
     [SerializeField] private int nombreEtapes = 4;           // le contour est découpé en 4 morceaux, qui apparaissent l'un après l'autre
     [SerializeField] private float opacitePale = 0.15f;      // les pointillés pas encore découpables sont visibles à 15 % (1 = blancs comme les autres)
-    [SerializeField] private float attenteDebut = 0.7f;     // le temps que l'atelier finisse d'arriver sur la table (ChoixCerfVolant) avant le 1er mouvement
+    [SerializeField] private float attenteDebut = 0.7f;     // le temps que l'atelier finisse d'arriver sur la table (ChoixCerfVolant) avant que les pointillés deviennent découpables
 
     // Ce qui se passe quand tous les traits sont reliés. Se règle dans l'Inspector (liste "Quand Tout Est Relie").
     // Dans la scène : affiche la PieceDecoupee et cache le Tissu.
@@ -41,7 +41,7 @@ public class PatronPointilles : MonoBehaviour
     private bool attendLaSuite;                                      // vrai pendant que le tissu tourne, avant d'afficher l'étape suivante
     private TourneTissu tourneur;                                    // fait tourner le tissu entre deux étapes (facultatif)
     private ChutesTissu chutes;                                      // fait tomber le tissu en trop à chaque étape (facultatif)
-    private float debut;                                             // le moment du tout premier mouvement
+    private float debut;                                             // le moment où l'atelier est arrivé sur la table
     private bool premierMouvementFait;
     private bool toutEstRelie;                                       // devient vrai une seule fois, à la fin
     private bool finirApresMouvement;                                // vrai pendant le mouvement final, avant de prévenir la scène
@@ -154,12 +154,13 @@ public class PatronPointilles : MonoBehaviour
 
     private void Update()
     {
-        // Le tout premier mouvement, une fois l'atelier arrivé sur la table : la 1re étape vient devant le joueur.
-        if (!premierMouvementFait && Time.time >= debut)
+        // Pendant que l'atelier arrive sur la table, la 1re étape est déjà tournée vers le joueur (pas de saut au début).
+        // Le tissu ne bougera qu'après la 1re étape découpée.
+        if (!premierMouvementFait)
         {
-            premierMouvementFait = true;
             if (tourneur != null)
-                tourneur.Tourner(CentreEtape(0), false);
+                tourneur.Placer(CentreEtape(0));
+            premierMouvementFait = Time.time >= debut;
         }
 
         bool immobile = tourneur == null || !tourneur.EnMouvement;

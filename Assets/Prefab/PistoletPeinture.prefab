@@ -5209,7 +5209,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ReservoirFeedback
   lockClick: {fileID: 8300000, guid: d14b106713a74b448bcab90869f1706e, type: 3}
-  volume: 0.55
+  volume: 1
   hapticAmplitude: 0.23
   hapticDuration: 0.06
 --- !u!114 &7400000000000000012
@@ -5267,7 +5267,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SonClipsage
   sonConfirmation: {fileID: 8300000, guid: 2f6b8d1e4a7c4b9e9d0a3c5e7f1b2d63, type: 3}
-  volume: 0.7
+  volume: 1
 --- !u!1 &3366978251489068257
 GameObject:
   m_ObjectHideFlags: 0

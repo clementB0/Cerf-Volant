@@ -8,7 +8,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 public class SonClipsage : MonoBehaviour
 {
     [SerializeField] private AudioClip sonConfirmation;          // le son "c'est bon !" (SonChoix.wav)
-    [SerializeField, Range(0f, 1f)] private float volume = 0.7f;
+    [SerializeField, Range(0f, 1f)] private float volume = 1f; // au maximum : on ne l'entendait pas assez
 
     private ReservoirSocket socket;
 
