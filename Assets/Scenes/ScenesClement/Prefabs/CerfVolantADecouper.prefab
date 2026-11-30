@@ -762,7 +762,7 @@ MonoBehaviour:
   vitesseOiseau: 1.5
   distanceDepart: 6
   precision: 0.4
-  modeleOiseau: {fileID: 919132149155446097, guid: 7c532aeafe8344c9a7fdedba379d82c5, type: 3}
+  modeleOiseau: {fileID: 2140236051905459024, guid: ec281c0ba6f581d42add688912404355, type: 3}
   rayonFrole: 0.8
   oiseauxAutourMax: 5
   sonPassage: {fileID: 8300000, guid: d88d03c390e3c524194ce99fb84c640b, type: 3}
