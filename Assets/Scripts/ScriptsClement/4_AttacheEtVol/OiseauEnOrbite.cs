@@ -9,7 +9,7 @@ public class OiseauEnOrbite : MonoBehaviour
     private const float rayon = 0.65f;          // ils tournent à 65 cm du cerf-volant (autour des ailes, sans les toucher)
     private const float hauteur = 0.1f;         // un peu au-dessus du milieu du cerf-volant
     private const float toursParSeconde = 0.25f; // calmement : un tour en 4 secondes
-    private const float inclinaison = 20f;      // il penche un peu vers l'intérieur du virage, comme un vrai oiseau
+    private const float angleMontee = 25f;       // le corps se cabre légèrement au moment de l'envol
     private const float dureeArrivee = 1f;      // le temps de rejoindre sa place sur le cercle, en douceur
     private const float vitesseEnvol = 4f;      // l'envol : il monte à 4 m/s...
     private const float dureeEnvol = 3f;        // ... pendant 3 secondes, puis disparaît (il est alors très haut)
@@ -57,9 +57,9 @@ public class OiseauEnOrbite : MonoBehaviour
             // "Slerp" (et pas "Lerp") : il contourne le cerf-volant en arc de cercle, au lieu de couper tout droit à travers lui.
             transform.position = centre + Vector3.Slerp(ecartDepart, surLeCercle, Mathf.SmoothStep(0f, 1f, temps / dureeArrivee));
 
-            // Il regarde dans le sens du cercle (pas selon ses petites secousses), penché dans le virage, et s'y tourne en douceur.
+            // La tangente horizontale oriente le corps sans transmettre les secousses ni le faire pencher.
             Vector3 sensDuCercle = new Vector3(-Mathf.Sin(angle), 0f, Mathf.Cos(angle));
-            Quaternion cap = Quaternion.LookRotation(sensDuCercle) * Quaternion.Euler(0f, 0f, inclinaison);
+            Quaternion cap = Quaternion.LookRotation(sensDuCercle);
             transform.rotation = Quaternion.Slerp(transform.rotation, cap, 1f - Mathf.Exp(-5f * dt));
 
             vitesse = sensDuCercle * (2f * Mathf.PI * rayon * toursParSeconde); // son élan, pour un envol sans à-coup
@@ -69,8 +69,10 @@ public class OiseauEnOrbite : MonoBehaviour
             // L'envol (ou le cerf-volant a disparu) : il part vers le haut, de plus en plus droit, puis disparaît.
             vitesse = Vector3.Lerp(vitesse, Vector3.up * vitesseEnvol, 1f - Mathf.Exp(-2f * dt));
             transform.position += vitesse * dt;
-            if (vitesse.sqrMagnitude > 1e-4f)
-                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(vitesse), 1f - Mathf.Exp(-5f * dt));
+            // Le cap reste stable même lorsque la trajectoire devient verticale.
+            Vector3 capHorizontal = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
+            Quaternion poseMontee = Quaternion.LookRotation(capHorizontal) * Quaternion.Euler(-angleMontee, 0f, 0f);
+            transform.rotation = Quaternion.Slerp(transform.rotation, poseMontee, 1f - Mathf.Exp(-5f * dt));
 
             tempsEnvol += dt;
             if (tempsEnvol > dureeEnvol)
