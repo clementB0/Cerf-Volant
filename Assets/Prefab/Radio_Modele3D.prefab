@@ -167,7 +167,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RadioButton
   command: 0
   cap: {fileID: 799583126230981215}
-  pressDirection: {x: 0, y: 0, z: 1}
+  pressDirection: {x: 0, y: -1, z: 0}
 --- !u!1 &5322113934435905060
 GameObject:
   m_ObjectHideFlags: 0
@@ -335,7 +335,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RadioButton
   command: 1
   cap: {fileID: 3129192093935955065}
-  pressDirection: {x: 0, y: 0, z: 1}
+  pressDirection: {x: 0, y: -1, z: 0}
 --- !u!1 &5726495981559199070
 GameObject:
   m_ObjectHideFlags: 0
@@ -863,7 +863,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RadioButton
   command: 2
   cap: {fileID: 9032130805623890991}
-  pressDirection: {x: 0, y: 0, z: 1}
+  pressDirection: {x: 0, y: -1, z: 0}
 --- !u!1 &6153540213302845322
 GameObject:
   m_ObjectHideFlags: 0

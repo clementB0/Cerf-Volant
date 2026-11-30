@@ -29,6 +29,10 @@ public class SprayPainter : MonoBehaviour
     [SerializeField, Range(0.01f, 1f)]
     private float opacityPerImpact = 0.3f;
 
+    [Tooltip("Part de l’opacité conservée à la portée maximale du jet. À 1, la distance ne change pas le dépôt.")]
+    [SerializeField, Range(0.01f, 1f)]
+    private float densiteEnBoutDeJet = 0.25f;
+
     private SprayInput sprayInput;
     private SprayColor sprayColor;
     private SprayConeVFX cone;
@@ -139,8 +143,15 @@ public class SprayPainter : MonoBehaviour
             surface.Paint(
                 closestHit,
                 sprayColor.PaintColor,
-                opacityPerImpact
+                OpaciteSelonDistance(closestHit.distance, cone.SprayRange)
             );
         }
+    }
+
+    // Le cône élargit déjà la trace. On réduit aussi le dépôt de chaque impact au-delà de la zone proche.
+    private float OpaciteSelonDistance(float distance, float portee)
+    {
+        float eloignement = Mathf.InverseLerp(portee * 0.15f, portee, distance);
+        return opacityPerImpact * Mathf.Lerp(1f, densiteEnBoutDeJet, eloignement);
     }
 }

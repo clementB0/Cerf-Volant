@@ -130,26 +130,30 @@ public class ReservoirSocket : MonoBehaviour
     private void BeginTwist(IXRSelectInteractor hand)
     {
         twistingHand = hand;
-        lastHandRotation = hand.GetAttachTransform(attached.Grab).rotation;
+        lastHandRotation = RotationMainDansLogement(hand);
         handStart = hand.GetAttachTransform(attached.Grab).position;
     }
 
-    // De combien la main a tourné autour de l'axe du pot depuis la dernière image.
+    // Le geste est mesuré par rapport au pistolet pour que bouger les deux mains ensemble ne clipse pas le pot.
+    private Quaternion RotationMainDansLogement(IXRSelectInteractor hand) =>
+        Quaternion.Inverse(insertionPoint.rotation) * hand.GetAttachTransform(attached.Grab).rotation;
+
+    // Dans le repère du logement, seule la torsion autour de Y fait tourner le pot.
     private float HandTwistDelta(IXRSelectInteractor hand)
     {
-        Quaternion rotation = hand.GetAttachTransform(attached.Grab).rotation;
-        (rotation * Quaternion.Inverse(lastHandRotation)).ToAngleAxis(out float angle, out Vector3 axis);
+        Quaternion rotation = RotationMainDansLogement(hand);
+        Quaternion delta = rotation * Quaternion.Inverse(lastHandRotation);
         lastHandRotation = rotation;
-        if (angle > 180f)
-            angle -= 360f;
-        return angle < 0.01f && angle > -0.01f ? 0f : angle * Vector3.Dot(axis, insertionPoint.up);
+        float angle = 2f * Mathf.Atan2(delta.y, delta.w) * Mathf.Rad2Deg;
+        return Mathf.DeltaAngle(0f, angle);
     }
 
     private void PlaceInSeat()
     {
+        // Le pot suit le geste dès la pose, puis conserve le même angle après le clic.
         float angle = locked ? seatAngle : Mathf.Clamp(twist, -clipAngle, clipAngle);
         attached.transform.SetPositionAndRotation(
-            insertionPoint.position, Quaternion.AngleAxis(angle, insertionPoint.up) * insertionPoint.rotation);
+            insertionPoint.position, insertionPoint.rotation * Quaternion.AngleAxis(angle, Vector3.up));
     }
 
     private void Detach()
