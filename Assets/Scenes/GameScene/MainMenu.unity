@@ -11802,6 +11802,7 @@ GameObject:
   - component: {fileID: 2001000004}
   - component: {fileID: 2001000005}
   - component: {fileID: 2001000006}
+  - component: {fileID: 2001000200}
   m_Layer: 0
   m_Name: "Coupon \xE0 d\xE9couper"
   m_TagString: Untagged
@@ -13220,3 +13221,31 @@ SceneRoots:
   - {fileID: 299639869}
   - {fileID: 900000601}
   - {fileID: 24015305}
+--- !u!114 &2001000200
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2001000000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26531a667679e8fd1b67a7a736319729, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  objets:
+  - {fileID: 2001000201}
+  attente: 5
+  decalage: 0.35
+  pause: 1.2
+  dureeAnimation: 0.8
+  nombreSauts: 2
+  hauteurSaut: 0.04
+  grossissement: 0.1
+  tortillement: 12
+  balancement: 0.015
+--- !u!1 &2001000201 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8380260702742922875, guid: d3675c06548d45968186dc1bb0dc08eb, type: 3}
+  m_PrefabInstance: {fileID: 2001000070}
+  m_PrefabAsset: {fileID: 0}

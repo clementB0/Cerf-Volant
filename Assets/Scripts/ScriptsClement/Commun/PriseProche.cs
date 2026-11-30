@@ -30,7 +30,7 @@ public static class PriseProche
             main.nearCasterSortingStrategy = NearFarInteractor.NearCasterSortingStrategy.ClosestPointOnCollider;
             if (main.nearInteractionCaster is SphereInteractionCaster sphere)
                 sphere.castRadius = porteeProche;
-            // Avec une manette : chercher et attraper depuis la poignée (la main), pas depuis le bout de la manette.
+            // Avec une manette : chercher devant la manette, et tenir l'objet dans la poignée (la main).
             if (!main.TryGetComponent(out PointDePriseMain _))
                 main.gameObject.AddComponent<PointDePriseMain>();
         }

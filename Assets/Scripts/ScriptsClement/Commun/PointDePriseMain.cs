@@ -4,17 +4,20 @@ using UnityEngine.InputSystem.XR;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using UnityEngine.XR.Interaction.Toolkit.Interactors.Casters;
 
-// FONCTIONNALITÉ : avec les manettes, la main attrape depuis la POIGNÉE de la manette (là où est vraiment la main),
-// pas depuis le bout avant de la manette (le "pointeur", plusieurs cm devant : ça prenait le crayon d'à côté).
-//  - Les objets proches sont cherchés et triés autour de ce point ;
-//  - un objet attrapé vient se mettre dans la main, à ce point.
+// FONCTIONNALITÉ : avec les manettes, un objet attrapé vient se mettre dans la POIGNÉE de la manette (là où est vraiment la main).
+// Les objets à attraper, eux, sont cherchés DEVANT la manette (au "pointeur", son bout avant), un peu décalés vers l'intérieur :
+// sans ce décalage, il fallait mettre la main à gauche d'un crayon (main droite) pour l'attraper.
+// Le décalage se règle en jeu : en Play, sélectionner la main (ex. "Right_NearFarInteractor") et changer "Decalage Recherche".
 // Avec les mains suivies (sans manette), rien ne change.
 // Rien à poser dans la scène : PriseProche l'ajoute tout seul sur les deux mains.
-[DefaultExecutionOrder(-200)] // avant XRI : la main cherche les objets depuis la bonne place dès cette image
+[DefaultExecutionOrder(-200)] // avant XRI : le point de prise est à jour avant que l'objet soit placé dans la main
 public class PointDePriseMain : MonoBehaviour
 {
+    [SerializeField] private float decalageRecherche = 0.04f; // 4 cm vers la gauche pour la main droite (vers la droite pour la main gauche)
+
     private NearFarInteractor main;
     private Transform pointDePrise;
+    private Transform pointDeRecherche; // là où la main cherche les objets à attraper
     private bool surUneManette; // la main est rangée dans "Left Controller" / "Right Controller" (pas une main suivie)
 
     private void Start()
@@ -25,15 +28,22 @@ public class PointDePriseMain : MonoBehaviour
         pointDePrise = new GameObject("Point de prise (poignee)").transform;
         pointDePrise.SetParent(transform, false);
 
-        if (main.nearInteractionCaster is InteractionCasterBase recherche)
-            recherche.castOrigin = pointDePrise;                              // les objets proches sont cherchés autour de la poignée
+        // Le point de recherche, devant la manette, décalé vers l'intérieur.
+        pointDeRecherche = new GameObject("Point de recherche").transform;
+        pointDeRecherche.SetParent(transform, false);
+        if (surUneManette && main.nearInteractionCaster is InteractionCasterBase recherche)
+            recherche.castOrigin = pointDeRecherche;
+
         if (main.interactionAttachController != null)
-            main.interactionAttachController.transformToFollow = pointDePrise; // et ils viennent se mettre là
+            main.interactionAttachController.transformToFollow = pointDePrise; // l'objet attrapé vient se mettre là
     }
 
     private void Update()
     {
         pointDePrise.localPosition = surUneManette ? PoigneeVueDuPointeur() : Vector3.zero;
+        // Main droite : vers la gauche (x négatif) ; main gauche : vers la droite (comme dans un miroir).
+        float cote = main.handedness == InteractorHandedness.Left ? 1f : -1f;
+        pointDeRecherche.localPosition = Vector3.right * cote * decalageRecherche;
     }
 
     // Où est la poignée, vue depuis le bout de la manette (l'endroit où est rangée cette main).
