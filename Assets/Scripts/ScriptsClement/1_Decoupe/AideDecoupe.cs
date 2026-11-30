@@ -1,113 +1,180 @@
-using TMPro;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
-// Guide la prise du cutter puis indique le premier pointillé encore à découper de l’étape en cours.
+// FONCTIONNALITÉ : une aide pour découper. Dès qu'on prend le cutter dans la main (ou avant, si "Montrer Avant Prise" est coché) :
+//  - un petit segment lumineux avance lentement le long des pointillés qui restent à découper ;
+//  - un cutter "fantôme" (transparent) le suit, la lame posée sur le tissu, pour montrer le geste.
+// Tout disparaît dès que le joueur découpe un trait, et revient après quelques secondes sans découper.
+// À mettre sur l'objet "Tissu", avec PatronPointilles et TraceurCutter.
 [RequireComponent(typeof(PatronPointilles), typeof(TraceurCutter))]
 public class AideDecoupe : MonoBehaviour
 {
     [SerializeField] private bool montrerAvantPrise;
-    [SerializeField, Min(0f)] private float attente = 5f;
-    [SerializeField, Min(0.01f)] private float longueurSegment = 0.04f;
-    [SerializeField] private Color couleurSegment = new Color(0.15f, 0.85f, 1f);
+    [SerializeField] private float attente = 5f;             // l'aide revient après 5 secondes sans découper
+    [SerializeField] private float vitesse = 0.05f;          // le segment avance de 5 cm par seconde (lentement)
+    [SerializeField] private float longueurSegment = 0.04f;  // il fait 4 cm de long
+    [SerializeField] private Color couleurSegment = new Color(1f, 0.55f, 0.1f); // orange vif : il se voit sur le tissu blanc
+    [SerializeField, Range(0f, 1f)] private float opaciteFantome = 0.35f;     // le fantôme est transparent
 
     private PatronPointilles patron;
-    private XRGrabInteractable prise;
-    private LineRenderer fleche;
-    private TextMeshPro consigne;
-    private Material materiauFleche;
+    private Transform pointe;         // le bout de la lame du vrai cutter
+    private Transform cutter;         // le vrai cutter (l'objet qu'on attrape)
+    private XRGrabInteractable prise; // sait si on tient le cutter
+    private Vector3 pointeDansLeCutter; // où est la pointe, vue depuis le cutter (pour placer le fantôme pareil)
+    private Quaternion repereLame;      // les axes de la lame, vus depuis le cutter : avant = vers la pointe, haut = côté tranchant
+    private GameObject segment;
+    private GameObject fantome;
+    private float avance;             // la distance déjà parcourue par le segment le long des pointillés
 
     private void Start()
     {
         patron = GetComponent<PatronPointilles>();
-        Transform pointe = GetComponent<TraceurCutter>().Pointe;
-        if (pointe == null || (prise = pointe.GetComponentInParent<XRGrabInteractable>()) == null)
+        pointe = GetComponent<TraceurCutter>().Pointe;
+        prise = pointe != null ? pointe.GetComponentInParent<XRGrabInteractable>() : null;
+        if (prise == null)
         {
-            enabled = false;
+            enabled = false; // pas de cutter à suivre : pas d'aide
             return;
         }
+        cutter = prise.transform;
+        pointeDansLeCutter = cutter.InverseTransformPoint(pointe.position);
 
-        // Les deux indices partagent un parent, mais sont positionnés en mètres pour rester lisibles sur tous les tissus.
-        fleche = new GameObject("Aide à la découpe").AddComponent<LineRenderer>();
-        fleche.transform.SetParent(transform, true);
-        fleche.useWorldSpace = true;
-        fleche.positionCount = 3;
-        fleche.widthMultiplier = 0.0035f;
-        fleche.numCapVertices = 3;
-        materiauFleche = new Material(Shader.Find("Sprites/Default"));
-        fleche.sharedMaterial = materiauFleche;
-        fleche.startColor = fleche.endColor = couleurSegment;
+        // Le segment lumineux : un petit bâton allongé, couleur unie et vive.
+        segment = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        segment.name = "AideDecoupe_Segment";
+        Destroy(segment.GetComponent<Collider>());
+        Material lumiere = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+        lumiere.color = couleurSegment;
+        segment.GetComponent<Renderer>().material = lumiere;
+        segment.SetActive(false);
 
-        consigne = new GameObject("Consigne").AddComponent<TextMeshPro>();
-        consigne.transform.SetParent(fleche.transform, true);
-        consigne.rectTransform.sizeDelta = new Vector2(0.75f, 0.12f);
-        consigne.alignment = TextAlignmentOptions.Center;
-        consigne.fontSize = 0.32f;
-        consigne.fontStyle = FontStyles.Bold;
-        consigne.outlineWidth = 0.18f;
-        fleche.gameObject.SetActive(false);
+        // Le fantôme : une copie des formes du cutter (sans ses scripts), en bleu clair transparent.
+        fantome = new GameObject("AideDecoupe_CutterFantome");
+        Material transparent = new Material(Shader.Find("Sprites/Default")); // un matériau simple qui gère la transparence
+        transparent.color = new Color(0.45f, 0.65f, 1f, opaciteFantome); // bleu clair : il se voit sur le tissu blanc
+        foreach (MeshFilter forme in cutter.GetComponentsInChildren<MeshFilter>(true))
+        {
+            GameObject morceau = new GameObject(forme.name);
+            morceau.transform.SetParent(fantome.transform, false);
+            // Même place, même orientation et même taille que dans le vrai cutter (vues depuis le cutter).
+            morceau.transform.localPosition = cutter.InverseTransformPoint(forme.transform.position);
+            morceau.transform.localRotation = Quaternion.Inverse(cutter.rotation) * forme.transform.rotation;
+            Vector3 taille = forme.transform.lossyScale, tailleCutter = cutter.lossyScale;
+            morceau.transform.localScale = new Vector3(taille.x / tailleCutter.x, taille.y / tailleCutter.y, taille.z / tailleCutter.z);
+            morceau.AddComponent<MeshFilter>().sharedMesh = forme.sharedMesh;
+            morceau.AddComponent<MeshRenderer>().sharedMaterial = transparent;
+        }
+        fantome.SetActive(false);
+
+        repereLame = RepereDeLaLame();
     }
 
-    private void LateUpdate()
+    // Trouve les axes de la lame dans le cutter, à partir de sa forme :
+    //  - sa longueur (l'axe le plus long), tournée vers la pointe ;
+    //  - son épaisseur (l'axe le plus fin) : la lame est à plat dans les deux autres axes ;
+    //  - le côté tranchant = le troisième axe, du côté de la pointe (sur une lame de cutter, la pointe est du côté qui coupe).
+    private Quaternion RepereDeLaLame()
     {
-        var traits = patron.TraitsEnCours;
-        bool tenu = prise.isSelected;
-        bool montrer = prise.isActiveAndEnabled && traits != null && traits.Count > 0 &&
-            (tenu || montrerAvantPrise) && Time.time - patron.DerniereDecoupe >= attente;
-        fleche.gameObject.SetActive(montrer);
+        bool premier = true;
+        Bounds boite = new Bounds();
+        foreach (MeshFilter forme in cutter.GetComponentsInChildren<MeshFilter>(true))
+        {
+            if (forme.sharedMesh == null)
+                continue;
+            Bounds b = forme.sharedMesh.bounds;
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 coin = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                Vector3 p = cutter.InverseTransformPoint(forme.transform.TransformPoint(coin));
+                if (premier) { boite = new Bounds(p, Vector3.zero); premier = false; }
+                else boite.Encapsulate(p);
+            }
+        }
+        // Les tailles en vrais mètres (le cutter peut être étiré différemment selon les axes).
+        Vector3 taille = Vector3.Scale(boite.size, cutter.lossyScale);
+        int[] axes = { 0, 1, 2 };
+        System.Array.Sort(axes, (a, b) => taille[a].CompareTo(taille[b])); // du plus fin au plus long
+        Vector3 versPointe = pointeDansLeCutter - boite.center;
+        Vector3 longueur = Vector3.zero, tranchant = Vector3.zero;
+        longueur[axes[2]] = versPointe[axes[2]] >= 0f ? 1f : -1f;
+        tranchant[axes[1]] = versPointe[axes[1]] >= 0f ? 1f : -1f;
+        return Quaternion.LookRotation(longueur, tranchant);
+    }
+
+    private void Update()
+    {
+        List<Transform> traits = patron.TraitsEnCours;
+        // L'aide revient après une pause dans la découpe.
+        bool montrer = traits != null && traits.Count > 0 && cutter.gameObject.activeInHierarchy
+                       && (prise.isSelected || montrerAvantPrise)
+                       && Time.time - patron.DerniereDecoupe > attente;
+        segment.SetActive(montrer);
+        fantome.SetActive(montrer);
         if (!montrer)
+        {
+            avance = 0f; // la prochaine fois, il repartira du début des pointillés
             return;
-
-        var camera = Camera.main;
-        Vector3 cible;
-        if (tenu)
-        {
-            // Le premier vrai pointillé guide la reprise, même si des traits ont déjà été coupés plus loin.
-            Transform trait = traits[0];
-            Vector3 dessus = -transform.forward;
-            Vector3 direction = trait.right;
-            if (traits.Count > 1 && Vector3.Dot(direction, traits[1].position - trait.position) < 0f)
-                direction = -direction;
-            cible = trait.position;
-            PlacerFleche(cible + dessus * 0.005f, direction, Vector3.Cross(dessus, direction));
-            consigne.text = "Suis les pointillés avec la pointe";
-        }
-        else
-        {
-            Transform poignee = prise.attachTransform != null ? prise.attachTransform : prise.transform;
-            cible = poignee.position;
-            float rebond = 0.025f + 0.008f * Mathf.Sin(Time.time * 5f);
-            Vector3 cote = camera != null ? camera.transform.right : Vector3.right;
-            PlacerFleche(cible + Vector3.up * rebond, Vector3.down, cote);
-            consigne.text = "Prends le cutter";
         }
 
-        Vector3 positionTexte = cible + Vector3.up * 0.105f;
-        Vector3 regard = camera != null ? positionTexte - camera.transform.position : transform.forward;
-        if (regard.sqrMagnitude > 0.0001f)
-            consigne.transform.rotation = Quaternion.LookRotation(regard);
-        consigne.transform.position = positionTexte;
+        // La longueur du chemin : d'un trait restant au suivant, dans l'ordre du contour.
+        float longueur = 0f;
+        for (int i = 1; i < traits.Count; i++)
+            longueur += Vector3.Distance(traits[i - 1].position, traits[i].position);
+
+        // Le segment avance lentement, et repart du début une fois arrivé au bout.
+        avance += vitesse * Time.deltaTime;
+        if (avance > longueur)
+            avance = 0f;
+
+        // Où est-il sur le chemin, et dans quelle direction va-t-il ?
+        Vector3 ici = traits[0].position, direction = traits.Count > 1 ? traits[1].position - traits[0].position : transform.right;
+        float reste = avance;
+        for (int i = 1; i < traits.Count; i++)
+        {
+            Vector3 a = traits[i - 1].position, b = traits[i].position;
+            float morceau = Vector3.Distance(a, b);
+            if (reste <= morceau || i == traits.Count - 1)
+            {
+                ici = Vector3.Lerp(a, b, morceau > 0f ? Mathf.Clamp01(reste / morceau) : 0f);
+                direction = b - a;
+                break;
+            }
+            reste -= morceau;
+        }
+        if (direction.sqrMagnitude < 1e-8f)
+            direction = transform.right;
+        direction.Normalize();
+
+        // Le dessus du tissu (son côté visible) : à l'opposé de son axe z.
+        Vector3 dessus = -transform.forward;
+
+        // Le segment, couché sur les pointillés, juste au-dessus du tissu.
+        segment.transform.SetPositionAndRotation(ici + dessus * 0.003f, Quaternion.LookRotation(direction, dessus));
+        segment.transform.localScale = new Vector3(0.008f, 0.004f, longueurSegment);
+
+        // Le fantôme, comme une vraie coupe : la lame à plat dans le sens des pointillés (elle les suit quand ils tournent),
+        // la pointe plantée dans le tissu un peu en arrière, le manche penché vers l'avant (on tire le cutter),
+        // et le côté tranchant tourné vers l'avant, là où il va couper.
+        Vector3 versPointe = (-dessus - direction * 0.7f).normalized;
+        Vector3 versTranchant = Vector3.ProjectOnPlane(direction, versPointe).normalized;
+        Quaternion pose = Quaternion.LookRotation(versPointe, versTranchant) * Quaternion.Inverse(repereLame);
+        fantome.transform.localScale = cutter.lossyScale;
+        fantome.transform.rotation = pose;
+        fantome.transform.position = ici - pose * Vector3.Scale(pointeDansLeCutter, cutter.lossyScale);
     }
 
-    // La pointe du chevron désigne le trait. Ses deux branches restent juste au-dessus du support.
-    private void PlacerFleche(Vector3 pointe, Vector3 direction, Vector3 cote)
-    {
-        Vector3 dos = pointe - direction.normalized * longueurSegment;
-        Vector3 largeur = cote.normalized * (longueurSegment * 0.33f);
-        fleche.SetPosition(0, dos - largeur);
-        fleche.SetPosition(1, pointe);
-        fleche.SetPosition(2, dos + largeur);
-    }
-
+    // Le tissu est caché (fin de la découpe) : l'aide disparaît avec lui.
     private void OnDisable()
     {
-        if (fleche != null)
-            fleche.gameObject.SetActive(false);
+        if (segment != null) segment.SetActive(false);
+        if (fantome != null) fantome.SetActive(false);
     }
 
     private void OnDestroy()
     {
-        if (materiauFleche != null)
-            Destroy(materiauFleche);
+        // Ce sont des objets à part : on les supprime avec le tissu.
+        if (segment != null) Destroy(segment);
+        if (fantome != null) Destroy(fantome);
     }
 }
