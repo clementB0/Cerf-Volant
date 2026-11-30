@@ -4,13 +4,15 @@ using Unity.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
+// La découpe libre du menu efface le papier le long du passage de la lame, puis sépare les morceaux détachés.
 [RequireComponent(typeof(RawImage), typeof(Mask))]
 public sealed class FreeCutPanel : MonoBehaviour
 {
     private const float PixelsPerMeter = 1200f;
     private const float RegionCheckInterval = 0.08f;
-    private const float SoundInterval = 0.085f;
+    private const float IntervalleRetour = 0.085f;
     private const int MinimumFragmentArea = 16;
 
     [SerializeField] private Transform cutterTip;
@@ -18,6 +20,7 @@ public sealed class FreeCutPanel : MonoBehaviour
     [SerializeField, Min(0.001f)] private float cutWidth = 0.002f;
     [SerializeField] private AudioClip cutSound;
     [SerializeField, Range(0f, 1f)] private float cutVolume = 0.35f;
+    [SerializeField, Range(0f, 1f)] private float forceVibration = 0.15f;
 
     private sealed class Piece
     {
@@ -40,7 +43,7 @@ public sealed class FreeCutPanel : MonoBehaviour
     private readonly List<Piece> pieces = new();
     private XRGrabInteractable cutter;
     private AudioSource speaker;
-    private float nextSoundTime;
+    private float prochainRetour;
     private RawImage originalSurface;
     private TextMeshProUGUI originalLabel;
     private Vector2Int sheetSize;
@@ -122,7 +125,7 @@ public sealed class FreeCutPanel : MonoBehaviour
         if (CutStroke(piece, from, to))
         {
             piece.NeedsRegionCheck = true;
-            PlayCutSound(now);
+            SignalerDecoupe(now);
         }
     }
 
@@ -247,7 +250,7 @@ public sealed class FreeCutPanel : MonoBehaviour
         }
 
         if (regions.Count > 1)
-            PlayCutSound(now);
+            SignalerDecoupe(now);
 
         if (source.Surface == originalSurface)
         {
@@ -344,12 +347,18 @@ public sealed class FreeCutPanel : MonoBehaviour
         piece.Moving = elapsed < PaperSeparationMotion.Duration;
     }
 
-    private void PlayCutSound(float now)
+    // Le retour signale une nouvelle entaille ou la séparation d’un fragment. Un intervalle évite de saturer les manettes.
+    private void SignalerDecoupe(float now)
     {
-        if (speaker == null || now < nextSoundTime)
+        if (now < prochainRetour)
             return;
 
-        nextSoundTime = now + SoundInterval;
+        prochainRetour = now + IntervalleRetour;
+        if (cutter.firstInteractorSelecting is XRBaseInputInteractor manette)
+            manette.SendHapticImpulse(forceVibration, 0.04f);
+
+        if (speaker == null)
+            return;
         speaker.transform.position = cutterTip.position;
         speaker.pitch = Random.Range(0.9f, 1.2f);
         speaker.PlayOneShot(cutSound, cutVolume);

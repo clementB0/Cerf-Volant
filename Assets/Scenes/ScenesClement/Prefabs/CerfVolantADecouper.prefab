@@ -255,12 +255,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5adc29daf95b4be385aa258faec5c0d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  montrerAvantPrise: 0
+  montrerAvantPrise: 1
   attente: 5
-  vitesse: 0.05
-  longueurSegment: 0.04
-  couleurSegment: {r: 1, g: 0.55, b: 0.1, a: 1}
-  opaciteFantome: 0.35
+  longueurSegment: 0.028
+  couleurSegment: {r: 0.08, g: 0.73, b: 1, a: 1}
 --- !u!114 &900000010
 MonoBehaviour:
   m_ObjectHideFlags: 0

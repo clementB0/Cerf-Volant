@@ -60,7 +60,7 @@ public class PatronPointilles : MonoBehaviour
     // ... et le moment de la dernière action du joueur (un trait découpé, ou une nouvelle étape apparue).
     public float DerniereActivite { get; private set; }
     // Le moment du dernier trait vraiment découpé (pas les nouvelles étapes). "Jamais" au début.
-    // Lu par TraceurCutter (vibrer seulement en découpant) et AideDecoupe (cacher le fantôme pendant qu'on découpe).
+    // Lu par TraceurCutter pour vibrer pendant la coupe et par AideDecoupe pour masquer le repère pendant le geste.
     public float DerniereDecoupe { get; private set; } = float.NegativeInfinity;
 
     // Prévient quand une étape est finie (EtoilesEtape s'en sert), avec l'endroit du dernier trait découpé.
