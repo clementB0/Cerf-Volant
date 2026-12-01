@@ -25993,8 +25993,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e0cb9aa70a22847b5925ee5f067c10a9, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!114 &441087510 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4343660526480754339, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
@@ -26004,8 +26004,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0924bcaa9eb50df458a783ae0e2b59f5, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!114 &441087511 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2141651114331267770, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
@@ -26015,8 +26015,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0924bcaa9eb50df458a783ae0e2b59f5, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1001 &441724819
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -40540,7 +40540,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 79b027d981267464aaba897227f3a8a9, type: 2}
     - target: {fileID: 713463886443671867, guid: 68a15f629017cb64fba7f7170646cd73, type: 3}
       propertyPath: origineXR
-      value:
+      value: 
       objectReference: {fileID: 441087509}
     - target: {fileID: 713463886443671867, guid: 68a15f629017cb64fba7f7170646cd73, type: 3}
       propertyPath: appuiDirect
@@ -40548,12 +40548,20 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 713463886443671867, guid: 68a15f629017cb64fba7f7170646cd73, type: 3}
       propertyPath: pointeDroite
-      value:
+      value: 
       objectReference: {fileID: 441087511}
     - target: {fileID: 713463886443671867, guid: 68a15f629017cb64fba7f7170646cd73, type: 3}
       propertyPath: pointeGauche
-      value:
+      value: 
       objectReference: {fileID: 441087510}
+    - target: {fileID: 799583126230981215, guid: 68a15f629017cb64fba7f7170646cd73, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.0158
+      objectReference: {fileID: 0}
+    - target: {fileID: 799583126230981215, guid: 68a15f629017cb64fba7f7170646cd73, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.0006
+      objectReference: {fileID: 0}
     - target: {fileID: 972141941452367914, guid: 68a15f629017cb64fba7f7170646cd73, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -40561,6 +40569,14 @@ PrefabInstance:
     - target: {fileID: 1078692029795866226, guid: 68a15f629017cb64fba7f7170646cd73, type: 3}
       propertyPath: m_Size.x
       value: 0.046375155
+      objectReference: {fileID: 0}
+    - target: {fileID: 1133270417881831016, guid: 68a15f629017cb64fba7f7170646cd73, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.0158
+      objectReference: {fileID: 0}
+    - target: {fileID: 1133270417881831016, guid: 68a15f629017cb64fba7f7170646cd73, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.0289
       objectReference: {fileID: 0}
     - target: {fileID: 2100712891052875489, guid: 68a15f629017cb64fba7f7170646cd73, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -40576,7 +40592,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2158453364699710213, guid: 68a15f629017cb64fba7f7170646cd73, type: 3}
       propertyPath: origineXR
-      value:
+      value: 
       objectReference: {fileID: 441087509}
     - target: {fileID: 2158453364699710213, guid: 68a15f629017cb64fba7f7170646cd73, type: 3}
       propertyPath: appuiDirect
@@ -40584,12 +40600,20 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2158453364699710213, guid: 68a15f629017cb64fba7f7170646cd73, type: 3}
       propertyPath: pointeDroite
-      value:
+      value: 
       objectReference: {fileID: 441087511}
     - target: {fileID: 2158453364699710213, guid: 68a15f629017cb64fba7f7170646cd73, type: 3}
       propertyPath: pointeGauche
-      value:
+      value: 
       objectReference: {fileID: 441087510}
+    - target: {fileID: 3129192093935955065, guid: 68a15f629017cb64fba7f7170646cd73, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.0077
+      objectReference: {fileID: 0}
+    - target: {fileID: 3129192093935955065, guid: 68a15f629017cb64fba7f7170646cd73, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.0006
+      objectReference: {fileID: 0}
     - target: {fileID: 3132654791449606702, guid: 68a15f629017cb64fba7f7170646cd73, type: 3}
       propertyPath: volume
       value: 0.301
@@ -40632,7 +40656,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4992653305055682465, guid: 68a15f629017cb64fba7f7170646cd73, type: 3}
       propertyPath: origineXR
-      value:
+      value: 
       objectReference: {fileID: 441087509}
     - target: {fileID: 4992653305055682465, guid: 68a15f629017cb64fba7f7170646cd73, type: 3}
       propertyPath: appuiDirect
@@ -40640,12 +40664,20 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4992653305055682465, guid: 68a15f629017cb64fba7f7170646cd73, type: 3}
       propertyPath: pointeDroite
-      value:
+      value: 
       objectReference: {fileID: 441087511}
     - target: {fileID: 4992653305055682465, guid: 68a15f629017cb64fba7f7170646cd73, type: 3}
       propertyPath: pointeGauche
-      value:
+      value: 
       objectReference: {fileID: 441087510}
+    - target: {fileID: 5238541232427084794, guid: 68a15f629017cb64fba7f7170646cd73, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.0426
+      objectReference: {fileID: 0}
+    - target: {fileID: 5238541232427084794, guid: 68a15f629017cb64fba7f7170646cd73, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.0289
+      objectReference: {fileID: 0}
     - target: {fileID: 5726495981559199070, guid: 68a15f629017cb64fba7f7170646cd73, type: 3}
       propertyPath: m_Name
       value: Radio_Modele3D
