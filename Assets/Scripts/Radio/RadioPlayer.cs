@@ -1,10 +1,13 @@
 using UnityEngine;
 
+/// <summary>Gère la playlist et le retour sonore des boutons de la radio.</summary>
 [RequireComponent(typeof(AudioSource))]
 public class RadioPlayer : MonoBehaviour
 {
     [SerializeField] private AudioClip[] playlist;
     [SerializeField, Range(0f, 1f)] private float volume = 0.1f;
+    [SerializeField] private AudioClip sonClic;
+
     private AudioSource source;
     private int index = -1;
     private bool playing;
@@ -26,6 +29,14 @@ public class RadioPlayer : MonoBehaviour
             Skip(1);
     }
 
+    // Le clic a sa propre lecture pour continuer si la piste est mise en pause ou remplacée.
+    public void JouerClic(Vector3 position)
+    {
+        if (sonClic != null)
+            AudioSource.PlayClipAtPoint(sonClic, position, 0.8f);
+    }
+
+    // Cherche la piste suivante disponible, même si la playlist contient des cases vides.
     public void Skip(int direction)
     {
         int count = playlist?.Length ?? 0;
@@ -47,6 +58,7 @@ public class RadioPlayer : MonoBehaviour
         index = -1;
     }
 
+    // Une reprise après une pause conserve la position dans le morceau.
     public void Toggle()
     {
         if (playing)

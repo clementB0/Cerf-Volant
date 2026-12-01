@@ -27,6 +27,7 @@ public class Coccinelle : MonoBehaviour
     [Header("Animation d’écrasement")]
     [SerializeField] private Transform visuel;
     [SerializeField] private bool coupAutorise = true;
+    [SerializeField] private AudioClip sonCoup;
     [SerializeField, Min(0.05f)] private float vitesseCoup = 0.75f;
     [SerializeField, Min(0.005f)] private float rayonMain = 0.045f;
     [SerializeField, Min(0.1f)] private float dureeRebond = 0.7f;
@@ -284,8 +285,13 @@ public class Coccinelle : MonoBehaviour
     [ContextMenu("Tester le rebond en mode Play")]
     public void Ecraser()
     {
+        // Le même garde-fou évite de relancer le son et le rebond pendant l’animation.
         if (Application.isPlaying && isActiveAndEnabled && !EnRebond)
+        {
             debutRebond = Time.time;
+            if (sonCoup != null)
+                AudioSource.PlayClipAtPoint(sonCoup, transform.position, 0.8f);
+        }
     }
 
     private void OnDrawGizmosSelected()

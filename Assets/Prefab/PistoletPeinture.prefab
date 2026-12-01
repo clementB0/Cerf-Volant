@@ -5196,6 +5196,7 @@ MonoBehaviour:
   captureRadius: 0.065
   clipAngle: 30
   pullDistance: 0.04
+  sonRetrait: {fileID: 8300000, guid: fb17b72b557d4bdfb8d79484b48785a2, type: 3}
 --- !u!114 &7400000000000000011
 MonoBehaviour:
   m_ObjectHideFlags: 0

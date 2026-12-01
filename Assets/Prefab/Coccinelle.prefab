@@ -109,6 +109,7 @@ MonoBehaviour:
   mains: []
   visuel: {fileID: 6275219696663269354}
   coupAutorise: 1
+  sonCoup: {fileID: 8300000, guid: 248454f259ca4d1f87be0ccb14a75d30, type: 3}
   vitesseCoup: 0.75
   rayonMain: 0.045
   dureeRebond: 0.7

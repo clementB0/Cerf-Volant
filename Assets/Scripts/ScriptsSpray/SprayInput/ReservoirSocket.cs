@@ -16,6 +16,9 @@ public class ReservoirSocket : MonoBehaviour
     [SerializeField, Range(5f, 180f)] private float clipAngle = 15f;    // de combien tourner pour clipser
     [SerializeField, Min(0.01f)] private float pullDistance = 0.04f;   // de combien tirer (en m) pour l'enlever
 
+    [Header("Retour sonore")]
+    [SerializeField] private AudioClip sonRetrait;
+
     private XRGrabInteractable gunGrab;
     private XRSelectFilterDelegate potFirst;
     private PaintReservoir attached;
@@ -83,7 +86,9 @@ public class ReservoirSocket : MonoBehaviour
         else if (!waitForRelease &&
                  (hand.GetAttachTransform(attached.Grab).position - handStart).sqrMagnitude >= pullDistance * pullDistance)
         {
-            // Clipsé : il suffit de le tirer pour l'enlever.
+            // Seul le retrait volontaire d’un pot clipsé déclenche le son.
+            if (sonRetrait != null)
+                AudioSource.PlayClipAtPoint(sonRetrait, insertionPoint.position, 0.8f);
             lastRemoved = attached;
             Detach();
             return;

@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
+/// <summary>Traduit une sélection XR en appui visuel et en commande de radio.</summary>
 [RequireComponent(typeof(XRSimpleInteractable))]
 public class RadioButton : MonoBehaviour
 {
@@ -29,10 +30,12 @@ public class RadioButton : MonoBehaviour
         cap.localPosition = rest;
     }
 
+    // Le premier appui joue un seul clic, même si plusieurs interacteurs sélectionnent le bouton.
     private void Press(SelectEnterEventArgs args)
     {
         cap.localPosition = rest + pressDirection.normalized * 0.006f;
         releaseTime = Time.time + 0.12f;
+        player.JouerClic(cap.position);
         if (command == Command.PlayPause)
             player.Toggle();
         else

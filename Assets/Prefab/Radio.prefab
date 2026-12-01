@@ -158,6 +158,7 @@ MonoBehaviour:
   playlist:
   - {fileID: 8300000, guid: a04fe73536a5f9a870cc845b1ea1e421, type: 3}
   volume: 0.1
+  sonClic: {fileID: 8300000, guid: 9db33db844df4ffbb540c448361ff010, type: 3}
 --- !u!1 &1010
 GameObject:
   m_ObjectHideFlags: 0
