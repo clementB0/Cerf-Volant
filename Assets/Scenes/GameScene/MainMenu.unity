@@ -529,6 +529,73 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 0c5df59f6a5efdb44986efa2d76d2792, type: 3}
   m_PrefabInstance: {fileID: 10125623}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &10462318
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8380260702742922875, guid: d3675c06548d45968186dc1bb0dc08eb, type: 3}
+      propertyPath: m_Name
+      value: Cutter_Menu
+      objectReference: {fileID: 0}
+    - target: {fileID: 8691782674086599481, guid: d3675c06548d45968186dc1bb0dc08eb, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.31
+      objectReference: {fileID: 0}
+    - target: {fileID: 8691782674086599481, guid: d3675c06548d45968186dc1bb0dc08eb, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.679
+      objectReference: {fileID: 0}
+    - target: {fileID: 8691782674086599481, guid: d3675c06548d45968186dc1bb0dc08eb, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.43
+      objectReference: {fileID: 0}
+    - target: {fileID: 8691782674086599481, guid: d3675c06548d45968186dc1bb0dc08eb, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8691782674086599481, guid: d3675c06548d45968186dc1bb0dc08eb, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8691782674086599481, guid: d3675c06548d45968186dc1bb0dc08eb, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8691782674086599481, guid: d3675c06548d45968186dc1bb0dc08eb, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8691782674086599481, guid: d3675c06548d45968186dc1bb0dc08eb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8691782674086599481, guid: d3675c06548d45968186dc1bb0dc08eb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8691782674086599481, guid: d3675c06548d45968186dc1bb0dc08eb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: d3675c06548d45968186dc1bb0dc08eb, type: 3}
+--- !u!1 &10462319 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8380260702742922875, guid: d3675c06548d45968186dc1bb0dc08eb, type: 3}
+  m_PrefabInstance: {fileID: 10462318}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &10462320 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1811541546329090131, guid: d3675c06548d45968186dc1bb0dc08eb, type: 3}
+  m_PrefabInstance: {fileID: 10462318}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &10520697
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -46533,6 +46600,10 @@ PrefabInstance:
       propertyPath: forme
       value: 
       objectReference: {fileID: 11400000, guid: 5b4213a761a1b890f4687e4397d81618, type: 2}
+    - target: {fileID: 900000006, guid: d876018b8bf43d491d31ff046fdb1596, type: 3}
+      propertyPath: pointeDuCutter
+      value: 
+      objectReference: {fileID: 10462320}
     - target: {fileID: 900000200, guid: d876018b8bf43d491d31ff046fdb1596, type: 3}
       propertyPath: m_Name
       value: CerfVolant Papillon
@@ -46586,6 +46657,10 @@ PrefabInstance:
       propertyPath: forme
       value: 
       objectReference: {fileID: 11400000, guid: 73229779b6aba8e5a6dba83c5f605bb0, type: 2}
+    - target: {fileID: 900000006, guid: d876018b8bf43d491d31ff046fdb1596, type: 3}
+      propertyPath: pointeDuCutter
+      value: 
+      objectReference: {fileID: 10462320}
     - target: {fileID: 900000200, guid: d876018b8bf43d491d31ff046fdb1596, type: 3}
       propertyPath: m_Name
       value: CerfVolant Raie
@@ -46639,6 +46714,10 @@ PrefabInstance:
       propertyPath: forme
       value: 
       objectReference: {fileID: 11400000, guid: 848ecb9d4a8b4d9d477dbf3aa05fcea1, type: 2}
+    - target: {fileID: 900000006, guid: d876018b8bf43d491d31ff046fdb1596, type: 3}
+      propertyPath: pointeDuCutter
+      value: 
+      objectReference: {fileID: 10462320}
     - target: {fileID: 900000200, guid: d876018b8bf43d491d31ff046fdb1596, type: 3}
       propertyPath: m_Name
       value: CerfVolant Dragon
@@ -46728,7 +46807,7 @@ MonoBehaviour:
   miniatures: {fileID: 900000510}
   dureeAgrandissement: 0.6
   sonChoix: {fileID: 8300000, guid: 2f6b8d1e4a7c4b9e9d0a3c5e7f1b2d63, type: 3}
-  cutter: {fileID: 0}
+  cutter: {fileID: 10462319}
 --- !u!1 &900000510
 GameObject:
   m_ObjectHideFlags: 0
@@ -107645,7 +107724,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f82978e38e0b27f4d9ea72787b7505eb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TraceurCutter
-  pointeDuCutter: {fileID: 0}
+  pointeDuCutter: {fileID: 10462320}
   distanceContact: 0.055
   forceVibration: 0.15
   distanceSuiviMax: 0.1
@@ -108266,7 +108345,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6c035ee8f9ce4c2fb832ee4e53922fa3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FreeCutPanel
-  cutterTip: {fileID: 0}
+  cutterTip: {fileID: 10462320}
   contactDepth: 0.035
   cutWidth: 0.002
   cutSound: {fileID: 8300000, guid: 7c1e5a0d2b4f4e8a9d3c6b1a0f2e4d51, type: 3}
@@ -108372,7 +108451,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6c035ee8f9ce4c2fb832ee4e53922fa3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FreeCutPanel
-  cutterTip: {fileID: 0}
+  cutterTip: {fileID: 10462320}
   contactDepth: 0.035
   cutWidth: 0.002
   cutSound: {fileID: 8300000, guid: 7c1e5a0d2b4f4e8a9d3c6b1a0f2e4d51, type: 3}
@@ -117380,3 +117459,4 @@ SceneRoots:
   - {fileID: 268264421}
   - {fileID: 1743753093}
   - {fileID: 1531096470}
+  - {fileID: 10462318}
