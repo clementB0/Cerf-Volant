@@ -290,7 +290,7 @@ public class Coccinelle : MonoBehaviour
         {
             debutRebond = Time.time;
             if (sonCoup != null)
-                AudioSource.PlayClipAtPoint(sonCoup, transform.position, 0.8f);
+                AudioSource.PlayClipAtPoint(SonAjuste.SansSilence(sonCoup), transform.position, 0.8f); // sans le silence du début : pile avec l'écrasement
         }
     }
 

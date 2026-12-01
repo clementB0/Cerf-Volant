@@ -33,7 +33,7 @@ public class RadioPlayer : MonoBehaviour
     public void JouerClic(Vector3 position)
     {
         if (sonClic != null)
-            AudioSource.PlayClipAtPoint(sonClic, position, 0.8f);
+            AudioSource.PlayClipAtPoint(SonAjuste.Fort(sonClic, 2.5f), position, 1f); // clic 2,5 fois plus fort (voir SonAjuste)
     }
 
     // Cherche la piste suivante disponible, même si la playlist contient des cases vides.
