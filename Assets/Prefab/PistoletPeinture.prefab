@@ -5163,7 +5163,7 @@ MonoBehaviour:
     m_Bits: 4294967295
   raysPerTick: 12
   ticksPerSecond: 30
-  opacityPerImpact: 0.95
+  opacityPerImpact: 0.08
 --- !u!114 &8462100000000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
