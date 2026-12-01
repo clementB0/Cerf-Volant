@@ -84561,7 +84561,7 @@ PrefabInstance:
     - target: {fileID: -2368677398735531009, guid: 8d436826163cd024fb530f2c93a14e66, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 9d28e56bbff97fa4abc7e4c0eb565c54, type: 2}
+      objectReference: {fileID: 2100000, guid: b9dcd91d2e39139418f91b0b6d63878d, type: 2}
     - target: {fileID: 919132149155446097, guid: 8d436826163cd024fb530f2c93a14e66, type: 3}
       propertyPath: m_Name
       value: Asset_Table

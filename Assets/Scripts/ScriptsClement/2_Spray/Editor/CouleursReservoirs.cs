@@ -51,7 +51,7 @@ public static class CouleursReservoirs
             Selection.activeGameObject = modele.gameObject;
             Unsupported.DuplicateGameObjectsUsingPasteboard();
             PaintReservoir copie = Selection.activeGameObject.GetComponent<PaintReservoir>();
-            AjouterAuxListes(scene, modele, copie);
+            AjouterAuxListes(scene, modele.gameObject, copie.gameObject);
             reservoirs.Add(copie);
         }
 
@@ -80,13 +80,14 @@ public static class CouleursReservoirs
         Debug.Log(couleurs.Length + " réservoirs aux couleurs de la palette. Fais Ctrl+S pour enregistrer la scène.");
     }
 
-    // Partout où un script de la scène a une liste qui contient le modèle (l'objet ou son PaintReservoir),
-    // on ajoute la copie à la fin de la liste.
-    private static void AjouterAuxListes(Scene scene, PaintReservoir modele, PaintReservoir copie)
+    // Partout où un script de la scène a une liste qui contient le modèle (l'objet ou un de ses composants),
+    // on ajoute la copie (ou le même composant de la copie) à la fin de la liste.
+    // (Aussi utilisé par PotBlanc et CrayonNoir.)
+    internal static void AjouterAuxListes(Scene scene, GameObject modele, GameObject copie)
     {
         foreach (MonoBehaviour script in Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
-            if (script == null || script.gameObject.scene != scene || script.gameObject == copie.gameObject)
+            if (script == null || script.gameObject.scene != scene || script.gameObject == copie)
                 continue;
 
             // On note d'abord les listes (changer leur taille pendant qu'on les parcourt mélangerait le parcours).
@@ -107,11 +108,11 @@ public static class CouleursReservoirs
                 for (int j = 0; j < liste.arraySize; j++)
                 {
                     Object element = liste.GetArrayElementAtIndex(j).objectReferenceValue;
-                    if (element == modele.gameObject)
-                        aAjouter = copie.gameObject;
-                    else if (element == modele)
+                    if (element == modele)
                         aAjouter = copie;
-                    else if (element == copie.gameObject || element == copie)
+                    else if (element is Component composant && composant.gameObject == modele)
+                        aAjouter = copie.GetComponent(composant.GetType());
+                    else if (element == copie || (element is Component autre && autre.gameObject == copie))
                         dejaLa = true;
                 }
                 if (aAjouter == null || dejaLa)
