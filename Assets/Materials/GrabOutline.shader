@@ -6,13 +6,14 @@ Shader "Workshop/GrabOutline"
         [HideInInspector] _StencilTest ("Stencil comparison", Float) = 8
         [HideInInspector] _StencilPass ("Stencil pass", Float) = 0
         [HideInInspector] _PixelOffset ("Offset", Vector) = (0,0,0,0)
+        [HideInInspector] _ZTest ("Depth test", Float) = 4
     }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Transparent" }
         Pass
         {
-            Cull Off ZWrite Off ZTest LEqual ColorMask [_ColorMask]
+            Cull Off ZWrite Off ZTest [_ZTest] ColorMask [_ColorMask]
             Stencil { Ref 1 ReadMask 1 WriteMask 1 Comp [_StencilTest] Pass [_StencilPass] }
             HLSLPROGRAM
             #pragma vertex Vert

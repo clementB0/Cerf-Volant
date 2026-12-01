@@ -5,6 +5,8 @@ using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
+// Après les autres LateUpdate (ex. ReservoirSocket qui replace le pot clipsé) : le contour est calculé à la place finale de l'objet.
+[DefaultExecutionOrder(10000)]
 [RequireComponent(typeof(XRInteractionManager))]
 public class GrabOutline : MonoBehaviour
 {
@@ -28,6 +30,9 @@ public class GrabOutline : MonoBehaviour
         edge = new Material(outlineShader) { renderQueue = 3101 };
         mask.SetInt("_ColorMask", 0);
         mask.SetInt("_StencilPass", (int)StencilOp.Replace);
+        // La silhouette qui protège l'objet est posée partout, sans test de profondeur : sinon, à profondeur égale avec l'objet,
+        // elle ratait des faces au hasard, et le contour clair les recouvrait (flashs blancs sur le pot clipsé au pistolet).
+        mask.SetInt("_ZTest", (int)CompareFunction.Always);
         edge.SetInt("_StencilTest", (int)CompareFunction.NotEqual);
     }
 

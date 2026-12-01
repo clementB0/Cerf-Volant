@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 // OUTIL (dans l'éditeur seulement) : menu "Clement > Lumière : comme la scène 3D, puis cuire".
 // Pour la scène ouverte (GameScene, MainMenu...) :
 //  1) chaque lumière qui existe aussi dans la scène 3D (Ajout3D : "Directional Light", "Area Light"...) prend exactement
-//     ses réglages (mode cuit, couleur, intensité, ombres...) et sa place ;
+//     ses réglages (couleur, intensité, ombres...) et sa place ; une lumière "cuite" passe en "mixte" (voir plus bas) ;
 //  2) la scène est enregistrée, puis la lumière est "cuite" (Generate Lighting) : elle est calculée une fois pour toutes
 //     et rangée dans des textures (lightmaps), comme dans la scène 3D. La cuisson peut prendre plusieurs minutes
 //     (la barre de progression est en bas à droite d'Unity) ; la scène est enregistrée toute seule à la fin.
@@ -43,6 +43,10 @@ public static class LumiereCommeScene3D
                 ComponentUtility.CopyComponent(lumiere);
                 ComponentUtility.PasteComponentValues(cible);
                 cible.transform.SetPositionAndRotation(lumiere.transform.position, lumiere.transform.rotation);
+                // Une lumière "cuite" n'éclaire plus rien tant que la cuisson n'est pas finie et enregistrée (tout devient noir).
+                // En "mixte", elle éclaire tout de suite, et la cuisson ajoute en plus la lumière qui rebondit.
+                if (cible.lightmapBakeType == LightmapBakeType.Baked && cible.type != LightType.Rectangle && cible.type != LightType.Disc)
+                    cible.lightmapBakeType = LightmapBakeType.Mixed;
                 copiees++;
             }
         }

@@ -93,7 +93,7 @@ LightmapSettings:
     m_ExportTrainingData: 0
     m_TrainingDataDestination: TrainingData
     m_LightProbeSampleCountMultiplier: 4
-  m_LightingDataAsset: {fileID: 0}
+  m_LightingDataAsset: {fileID: 112000000, guid: e7bc641497082d346b1fc8f7bf3cf698, type: 2}
   m_LightingSettings: {fileID: 4890085278179872738, guid: d4b5e3df824aea246acfcdeaa50a462a, type: 2}
 --- !u!196 &4
 NavMeshSettings:
@@ -1867,7 +1867,7 @@ PrefabInstance:
       objectReference: {fileID: 900000322}
     - target: {fileID: 7400000000000000010, guid: 4c1862690ebd4062b4cab093344835fa, type: 3}
       propertyPath: compatibleReservoirs.Array.size
-      value: 10
+      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 7400000000000000010, guid: 4c1862690ebd4062b4cab093344835fa, type: 3}
       propertyPath: 'compatibleReservoirs.Array.data[0]'
@@ -1893,22 +1893,6 @@ PrefabInstance:
       propertyPath: 'compatibleReservoirs.Array.data[5]'
       value: 
       objectReference: {fileID: 1822176502}
-    - target: {fileID: 7400000000000000010, guid: 4c1862690ebd4062b4cab093344835fa, type: 3}
-      propertyPath: 'compatibleReservoirs.Array.data[6]'
-      value: 
-      objectReference: {fileID: 2139046050}
-    - target: {fileID: 7400000000000000010, guid: 4c1862690ebd4062b4cab093344835fa, type: 3}
-      propertyPath: 'compatibleReservoirs.Array.data[7]'
-      value: 
-      objectReference: {fileID: 1167081430}
-    - target: {fileID: 7400000000000000010, guid: 4c1862690ebd4062b4cab093344835fa, type: 3}
-      propertyPath: 'compatibleReservoirs.Array.data[8]'
-      value: 
-      objectReference: {fileID: 1025166104}
-    - target: {fileID: 7400000000000000010, guid: 4c1862690ebd4062b4cab093344835fa, type: 3}
-      propertyPath: 'compatibleReservoirs.Array.data[9]'
-      value: 
-      objectReference: {fileID: 129427226}
     - target: {fileID: 8462100000000000001, guid: 4c1862690ebd4062b4cab093344835fa, type: 3}
       propertyPath: sonPrise
       value: 
@@ -6743,84 +6727,6 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: d6eafe059de288c43b2c5d5c5d7d5440, type: 3}
   m_PrefabInstance: {fileID: 128314651}
-  m_PrefabAsset: {fileID: 0}
---- !u!1001 &129427225
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 8140000000000000001, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: m_Name
-      value: MHS_Reservoir rose
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000001, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000002, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0.14899999
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000002, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.762
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000002, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0.588
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000004, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: m_Colliders.Array.size
-      value: 4
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000004, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: 'm_Colliders.Array.data[2]'
-      value: 
-      objectReference: {fileID: 1167081429}
-    - target: {fileID: 8140000000000000004, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: 'm_Colliders.Array.data[3]'
-      value: 
-      objectReference: {fileID: 1025166103}
-    - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: paintColor.b
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: paintColor.g
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: paintColor.r
-      value: 0.92901134
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
---- !u!114 &129427226 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-  m_PrefabInstance: {fileID: 129427225}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 129427228}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d578593b6a0abf940abff1ef9ce6958a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PaintReservoir
---- !u!65 &129427227 stripped
-BoxCollider:
-  m_CorrespondingSourceObject: {fileID: 8140000000000000005, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-  m_PrefabInstance: {fileID: 129427225}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &129427228 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 8140000000000000001, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-  m_PrefabInstance: {fileID: 129427225}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &129848945
 GameObject:
@@ -17433,7 +17339,7 @@ Light:
     serializedVersion: 2
     m_Bits: 4294967295
   m_RenderingLayerMask: 1
-  m_Lightmapping: 2
+  m_Lightmapping: 1
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
   m_BounceIntensity: 1
@@ -19153,10 +19059,6 @@ MonoBehaviour:
   - {fileID: 1510252227}
   - {fileID: 1636963964}
   - {fileID: 1822176501}
-  - {fileID: 2139046049}
-  - {fileID: 1167081431}
-  - {fileID: 1025166105}
-  - {fileID: 129427228}
   crayons:
   - {fileID: 1000921325}
   boutonMontage: {fileID: 5419331888460242979}
@@ -19184,10 +19086,6 @@ MonoBehaviour:
   - {fileID: 1510252227}
   - {fileID: 1636963964}
   - {fileID: 1822176501}
-  - {fileID: 2139046049}
-  - {fileID: 1167081431}
-  - {fileID: 1025166105}
-  - {fileID: 129427228}
   templateChoice: {fileID: 0}
   fumeePrefab: {fileID: 5925184788085688080, guid: f6753a47ca074b4588f73a5bf092f39d, type: 3}
   delaiBascule: 0.2
@@ -29434,22 +29332,6 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: 0.448
       objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000004, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: m_Colliders.Array.size
-      value: 5
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000004, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: 'm_Colliders.Array.data[2]'
-      value: 
-      objectReference: {fileID: 1167081429}
-    - target: {fileID: 8140000000000000004, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: 'm_Colliders.Array.data[3]'
-      value: 
-      objectReference: {fileID: 1025166103}
-    - target: {fileID: 8140000000000000004, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: 'm_Colliders.Array.data[4]'
-      value: 
-      objectReference: {fileID: 129427227}
     - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: paintColor.b
       value: 0.25490198
@@ -34278,12 +34160,8 @@ MonoBehaviour:
   - {fileID: 258391732}
   - {fileID: 1638049320}
   - {fileID: 1822176501}
-  - {fileID: 2139046049}
   - {fileID: 1920764783}
   - {fileID: 38998613}
-  - {fileID: 1167081431}
-  - {fileID: 1025166105}
-  - {fileID: 129427228}
 --- !u!65 &586848752
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -40596,15 +40474,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3132654791449606702, guid: 68a15f629017cb64fba7f7170646cd73, type: 3}
       propertyPath: origineXR
-      value:
+      value: 
       objectReference: {fileID: 441087509}
     - target: {fileID: 3132654791449606702, guid: 68a15f629017cb64fba7f7170646cd73, type: 3}
       propertyPath: pointeDroite
-      value:
+      value: 
       objectReference: {fileID: 441087511}
     - target: {fileID: 3132654791449606702, guid: 68a15f629017cb64fba7f7170646cd73, type: 3}
       propertyPath: pointeGauche
-      value:
+      value: 
       objectReference: {fileID: 441087510}
     - target: {fileID: 3132654791449606702, guid: 68a15f629017cb64fba7f7170646cd73, type: 3}
       propertyPath: playlist.Array.size
@@ -53152,10 +53030,6 @@ MonoBehaviour:
   - {fileID: 1510252227}
   - {fileID: 1636963964}
   - {fileID: 1822176501}
-  - {fileID: 2139046049}
-  - {fileID: 1167081431}
-  - {fileID: 1025166105}
-  - {fileID: 129427228}
   boutonMontage: {fileID: 5419331888460242979}
 --- !u!1 &900000600
 GameObject:
@@ -61295,80 +61169,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 2f8afc2f99de10d4c827ce449390e69c, type: 3}
   m_PrefabInstance: {fileID: 1023967382}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &1025166102
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 8140000000000000001, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: m_Name
-      value: MHS_Reservoir bleu
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000001, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000002, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0.018999994
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000002, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.762
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000002, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0.588
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000004, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: m_Colliders.Array.size
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000004, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: 'm_Colliders.Array.data[2]'
-      value: 
-      objectReference: {fileID: 1167081429}
-    - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: paintColor.b
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: paintColor.g
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: paintColor.r
-      value: 0.04460144
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
---- !u!65 &1025166103 stripped
-BoxCollider:
-  m_CorrespondingSourceObject: {fileID: 8140000000000000005, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-  m_PrefabInstance: {fileID: 1025166102}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1025166104 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-  m_PrefabInstance: {fileID: 1025166102}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1025166105}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d578593b6a0abf940abff1ef9ce6958a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PaintReservoir
---- !u!1 &1025166105 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 8140000000000000001, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-  m_PrefabInstance: {fileID: 1025166102}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1031035202
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -69265,72 +69065,6 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 0c5df59f6a5efdb44986efa2d76d2792, type: 3}
   m_PrefabInstance: {fileID: 1167001894}
-  m_PrefabAsset: {fileID: 0}
---- !u!1001 &1167081428
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 8140000000000000001, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: m_Name
-      value: MHS_Reservoir orange
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000001, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000002, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -0.111
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000002, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.762
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000002, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0.588
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: paintColor.b
-      value: 0.41568628
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: paintColor.g
-      value: 0.6901961
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: paintColor.r
-      value: 0.94509804
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
---- !u!65 &1167081429 stripped
-BoxCollider:
-  m_CorrespondingSourceObject: {fileID: 8140000000000000005, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-  m_PrefabInstance: {fileID: 1167081428}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1167081430 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-  m_PrefabInstance: {fileID: 1167081428}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1167081431}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d578593b6a0abf940abff1ef9ce6958a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PaintReservoir
---- !u!1 &1167081431 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 8140000000000000001, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-  m_PrefabInstance: {fileID: 1167081428}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1167280878
 PrefabInstance:
@@ -97511,18 +97245,6 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: 0.448
       objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000004, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: m_Colliders.Array.size
-      value: 4
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000004, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: 'm_Colliders.Array.data[2]'
-      value: 
-      objectReference: {fileID: 1822176503}
-    - target: {fileID: 8140000000000000004, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: 'm_Colliders.Array.data[3]'
-      value: 
-      objectReference: {fileID: 2139046051}
     - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: paintColor.b
       value: 0.22352941
@@ -107331,11 +107053,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: paintColor.b
-      value: 1
+      value: 0.94
       objectReference: {fileID: 0}
     - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: paintColor.g
-      value: 1
+      value: 0.96
+      objectReference: {fileID: 0}
+    - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
+      propertyPath: paintColor.r
+      value: 0.97
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -107358,11 +107084,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d578593b6a0abf940abff1ef9ce6958a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PaintReservoir
---- !u!65 &1822176503 stripped
-BoxCollider:
-  m_CorrespondingSourceObject: {fileID: 8140000000000000005, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-  m_PrefabInstance: {fileID: 1822176500}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1823480261
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -126866,92 +126587,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: d6eafe059de288c43b2c5d5c5d7d5440, type: 3}
   m_PrefabInstance: {fileID: 2139035840}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &2139046048
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 8140000000000000001, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: m_Name
-      value: MHS_Reservoir noir
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000001, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000002, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0.5389999
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000002, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.762
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000002, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0.448
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000002, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000002, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000002, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000002, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000002, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000002, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000002, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-      propertyPath: paintColor.r
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
---- !u!1 &2139046049 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 8140000000000000001, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-  m_PrefabInstance: {fileID: 2139046048}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &2139046050 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-  m_PrefabInstance: {fileID: 2139046048}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2139046049}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d578593b6a0abf940abff1ef9ce6958a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PaintReservoir
---- !u!65 &2139046051 stripped
-BoxCollider:
-  m_CorrespondingSourceObject: {fileID: 8140000000000000005, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
-  m_PrefabInstance: {fileID: 2139046048}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &2139151495
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -130557,9 +130192,6 @@ SceneRoots:
   - {fileID: 586848753}
   - {fileID: 333572713}
   - {fileID: 492643089}
-  - {fileID: 129427225}
-  - {fileID: 1025166102}
-  - {fileID: 1167081428}
   - {fileID: 1636963962}
   - {fileID: 1510252225}
   - {fileID: 1337717996}
@@ -130620,7 +130252,6 @@ SceneRoots:
   - {fileID: 268264421}
   - {fileID: 1531096470}
   - {fileID: 1822176500}
-  - {fileID: 2139046048}
   - {fileID: 252002687}
   - {fileID: 1350905220}
   - {fileID: 1622900899}
