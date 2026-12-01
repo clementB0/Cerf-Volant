@@ -38,9 +38,9 @@ public class PresentoirCerfVolant : MonoBehaviour
         Vector3 surTable = transform.position;
 
         // "devant" = du joueur vers le chevalet, à plat : la toile sera tournée vers le joueur.
-        // shortcut: sans caméra principale, on suppose le joueur côté -z du monde ; en VR la caméra est la tête du joueur.
-        Vector3 joueur = Camera.main != null ? Camera.main.transform.position : surTable + Vector3.back;
-        Vector3 devant = Vector3.ProjectOnPlane(surTable - joueur, Vector3.up).normalized;
+        // Toujours le même : l'avant de l'atelier (sa flèche bleue z), qui regarde à l'opposé du joueur.
+        // (Avant, on prenait la direction de la tête du joueur : le chevalet apparaissait de travers s'il s'était décalé.)
+        Vector3 devant = Vector3.ProjectOnPlane(transform.root.forward, Vector3.up).normalized;
         if (devant == Vector3.zero)
             devant = Vector3.forward;
         Vector3 droite = Vector3.Cross(Vector3.up, devant); // la droite du joueur

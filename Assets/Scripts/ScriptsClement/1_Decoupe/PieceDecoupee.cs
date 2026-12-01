@@ -131,7 +131,7 @@ public class PieceDecoupee : MonoBehaviour
         }
 
         maillage = new Mesh();
-        maillage.name = "CerfVolant_Decoupe";
+        maillage.name = patron.Forme.name; // le nom de la forme (Papillon, Raie...) : KitePattern choisit ses motifs avec
 
         maillage.vertices = sommets;
         maillage.uv = uv;

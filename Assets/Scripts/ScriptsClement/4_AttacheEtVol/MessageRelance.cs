@@ -4,6 +4,7 @@ using UnityEngine;
 // FONCTIONNALITÉ : après une chute (une poignée a été lâchée), "Releve vite !" s'affiche devant les yeux,
 // avec une flèche vers le haut de chaque côté qui saute : il faut lever les deux poignées d'un coup pour le faire repartir.
 // Le message disparaît dès que le cerf-volant repart (voir VolCerfVolant : AttendRelance).
+// Il s'affiche aussi pour le tout premier envol : cordes accrochées, poignées en main, il faut le relever (AttendPremierEnvol).
 // À mettre sur "PieceDecoupee", avec VolCerfVolant.
 [RequireComponent(typeof(VolCerfVolant))]
 public class MessageRelance : MonoBehaviour
@@ -24,7 +25,7 @@ public class MessageRelance : MonoBehaviour
     private void Update()
     {
         // On le montre quand le cerf-volant attend d'être relancé et qu'on tient les deux poignées.
-        bool montrer = vol.AttendRelance && vol.EnVol;
+        bool montrer = (vol.AttendRelance && vol.EnVol) || vol.AttendPremierEnvol; // après une chute, ou pour le tout premier envol
         if (message == null)
         {
             if (!montrer || Camera.main == null)

@@ -18,7 +18,6 @@ public class TemplateChoice : MonoBehaviour
     [SerializeField] private bool showCreative = true;
     [SerializeField, Min(1f)] private float previewDashScale = 1f;
 
-    private static readonly string[] Labels = { "Géométrique", "Symétrique", "Créatif", "Vierge" };
     private static readonly KitePattern.Style[] FullLayout =
         { KitePattern.Style.Geometric, KitePattern.Style.Symmetric, KitePattern.Style.Creative, KitePattern.Style.Blank };
     private static readonly KitePattern.Style[] CenteredBlankLayout =
@@ -62,7 +61,7 @@ public class TemplateChoice : MonoBehaviour
 
     private void CreatePreview(KitePattern.Style style, float positionX, Mesh mesh)
     {
-        string label = Labels[(int)style];
+        string label = KitePattern.Label(mesh, style); // chaque forme a ses propres motifs (voir KitePattern)
         GameObject option = new GameObject(label);
         option.transform.SetParent(previews.transform, false);
         option.transform.localPosition = Vector3.right * positionX;
@@ -94,10 +93,9 @@ public class TemplateChoice : MonoBehaviour
         interactable.interactionManager = interactionManager;
         interactable.colliders.Add(hitbox);
 
-        var highlight = new MaterialPropertyBlock();
-        highlight.SetColor("_BaseColor", new Color(0.81f, 0.93f, 1f));
-        interactable.firstHoverEntered.AddListener(_ => renderer.SetPropertyBlock(highlight));
-        interactable.lastHoverExited.AddListener(_ => renderer.SetPropertyBlock(null));
+        // Survolé : il grossit (comme le choix de la forme), seulement quand la main est vraiment dessus,
+        // et un seul motif à la fois (le dernier survolé) : voir SurvolUnique.
+        option.AddComponent<SurvolUnique>().Regler(1.3f);
         interactable.selectEntered.AddListener(args => Choose(style, args, option.transform.position));
     }
 

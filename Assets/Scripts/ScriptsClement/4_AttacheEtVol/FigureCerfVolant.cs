@@ -21,6 +21,7 @@ using UnityEngine.InputSystem;
 public class FigureCerfVolant : MonoBehaviour
 {
     [SerializeField] private float duree = 1.2f;            // une figure dure 1,2 seconde
+    private float dureeFigure = 1.2f;                        // la durée de la figure en cours (plus longue pour le décollage)
     [SerializeField] private float hauteur = 1f;            // le salto monte de 1 m (la toupie et les bonds du rebond : la moitié)
     [SerializeField] private AudioClip sonFigure;           // le son de clochettes (SonEtoiles.wav)
     [SerializeField, Range(0f, 1f)] private float volume = 0.6f;
@@ -89,14 +90,23 @@ public class FigureCerfVolant : MonoBehaviour
         bool autreFigure = figureAnimal != null && figureAnimal.EnCours;
         if (temps < 0f && !autreFigure && boutonB.WasPressedThisFrame() && vol.EnVol && !vol.Tombe)
         {
-            numero = Choisir(joystick.ReadValue<Vector2>());
+            LancerFigure(Choisir(joystick.ReadValue<Vector2>()));
             FiguresFaites++;
-            temps = 0f;
-            etoiles.transform.position = transform.position;
-            etoiles.Emit(nombreEtoiles);
-            if (sonFigure != null)
-                hautParleur.PlayOneShot(sonFigure, volume);
         }
+    }
+
+    // Démarre une figure (0 = salto, 1 = toupie, 2 = rebond, 3 = fusée, 4 = plongeon), avec ses étoiles et son son.
+    // Aussi appelé par VolCerfVolant au tout premier envol (il s'envole en faisant la fusée).
+    // "lenteur" : 2 = la figure dure deux fois plus longtemps que d'habitude.
+    public void LancerFigure(int figure, float lenteur = 1f)
+    {
+        numero = figure;
+        dureeFigure = duree * lenteur;
+        temps = 0f;
+        etoiles.transform.position = transform.position;
+        etoiles.Emit(nombreEtoiles);
+        if (sonFigure != null)
+            hautParleur.PlayOneShot(sonFigure, volume);
     }
 
     // Le joystick gauche choisit : à droite = salto (0), en bas = toupie (1), à gauche = rebond (2), en haut = fusée (3).
@@ -117,12 +127,12 @@ public class FigureCerfVolant : MonoBehaviour
             return; // pas de figure en cours
 
         temps += Time.deltaTime;
-        if (temps >= duree || !vol.EnVol || vol.Tombe)
+        if (temps >= dureeFigure || !vol.EnVol || vol.Tombe)
         {
             temps = -1f; // finie (ou il est tombé / on a lâché les poignées) : il reprend son vol normal
             return;
         }
-        float t = temps / duree;               // de 0 (début) à 1 (fin)
+        float t = temps / dureeFigure;         // de 0 (début) à 1 (fin)
         float bosse = Mathf.Sin(t * Mathf.PI); // monte de 0 à 1 puis redescend à 0 : rien au début, le plus fort au milieu, rien à la fin
         float doux = Mathf.SmoothStep(0f, 1f, t); // va de 0 à 1 comme "t", mais doucement au départ et à l'arrivée
 

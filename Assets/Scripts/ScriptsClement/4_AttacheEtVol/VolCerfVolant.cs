@@ -57,6 +57,13 @@ public class VolCerfVolant : MonoBehaviour
     public bool Tombe => aTerre;
     // Il est tombé depuis assez longtemps : il attend que le joueur lève les deux poignées (MessageRelance affiche "Releve").
     public bool AttendRelance => aTerre && Time.time >= finDeChute;
+    // Le tout premier envol : cordes accrochées et poignées tenues, il attend que le joueur le relève (même geste qu'après une chute).
+    // Tant qu'il n'est pas relevé, il reste posé (EnVol reste faux) et MessageRelance affiche "Releve vite !".
+    public bool AttendPremierEnvol { get; private set; }
+    private bool premierEnvolFait;
+    [SerializeField] private float dureeDecollage = 3f;    // pendant les 3 premières secondes du premier vol...
+    [SerializeField] private float vitesseDecollage = 1.2f; // ... il ne va pas plus vite que 1,2 m/s : il monte en douceur
+    private float finDecollage;
     // Les deux bouts de corde ont été accrochés au cerf-volant (Fusion les détruit en s'accrochant). Lu par PoigneesApresCordes.
     public bool CordesAccrochees => boutCordeGauche == null && boutCordeDroite == null;
 
@@ -116,6 +123,17 @@ public class VolCerfVolant : MonoBehaviour
         EnVol = false;
     }
 
+    // Le geste de relance : les deux poignées montent vite en même temps (plus de "Vitesse Relance" m/s).
+    // (À appeler avant que l'Update mette à jour les anciennes hauteurs des poignées.)
+    private bool Releve()
+    {
+        if (Time.deltaTime <= 0f)
+            return false;
+        float monteeGauche = (poigneeGauche.transform.position.y - ancienneHauteurGauche) / Time.deltaTime;
+        float monteeDroite = (poigneeDroite.transform.position.y - ancienneHauteurDroite) / Time.deltaTime;
+        return monteeGauche > vitesseRelance && monteeDroite > vitesseRelance;
+    }
+
     private void Update()
     {
         // Vérifier que les deux cordes sont accrochées
@@ -129,10 +147,22 @@ public class VolCerfVolant : MonoBehaviour
                 feedback.Lancer();
         }
 
-        EnVol =
+        bool poigneesTenues =
             cordesAccrochees &&
             poigneeGauche.isSelected &&
             poigneeDroite.isSelected;
+
+        // Le premier envol : il faut lever les deux poignées vite en même temps ; il s'envole alors doucement.
+        AttendPremierEnvol = poigneesTenues && !premierEnvolFait;
+        bool decolle = AttendPremierEnvol && Releve();
+        if (decolle)
+        {
+            premierEnvolFait = true;
+            AttendPremierEnvol = false;
+            finDecollage = Time.time + dureeDecollage;
+        }
+
+        EnVol = poigneesTenues && premierEnvolFait;
 
         // Empêcher d'attraper le cerf-volant pendant le vol
         prise.enabled = !EnVol;
@@ -173,13 +203,8 @@ public class VolCerfVolant : MonoBehaviour
         }
 
         // Relance après une chute : les deux poignées montent vite en même temps (le geste de tirer le cerf-volant vers le ciel).
-        if (AttendRelance && Time.deltaTime > 0f)
-        {
-            float monteeGauche = (hauteurGauche - ancienneHauteurGauche) / Time.deltaTime;
-            float monteeDroite = (hauteurDroite - ancienneHauteurDroite) / Time.deltaTime;
-            if (monteeGauche > vitesseRelance && monteeDroite > vitesseRelance)
-                aTerre = false;
-        }
+        if (AttendRelance && Releve())
+            aTerre = false;
         ancienneHauteurGauche = hauteurGauche;
         ancienneHauteurDroite = hauteurDroite;
 
@@ -355,6 +380,8 @@ public class VolCerfVolant : MonoBehaviour
         // 7. POSITION DU CERF-VOLANT
         // =========================================
 
+        if (Time.time < finDecollage)
+            vitesse = Vector3.ClampMagnitude(vitesse, vitesseDecollage); // le décollage : il monte en douceur
         Vector3 position = transform.position + vitesse * dt;
 
         position = milieu + Vector3.ClampMagnitude(

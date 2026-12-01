@@ -15,9 +15,9 @@ public class MiniatureCerfVolant : MonoBehaviour
     [SerializeField] private GameObject atelier;        // l'atelier de découpe qui correspond (le prefab CerfVolantADecouper dans la scène)
     [SerializeField] private ChoixCerfVolant choix;     // le menu, à prévenir quand on choisit
     [SerializeField] private float grossissement = 1.3f; // de combien il grossit quand la main est dessus
+    [SerializeField, Range(0.2f, 1f)] private float largeurZone = 1f; // largeur de la zone à toucher (1 = toute la forme ; 0.6 = 60 % de sa largeur)
 
     private XRSimpleInteractable detecteur; // détecte la main (survol) et le bouton (sélection)
-    private Vector3 tailleDeBase;           // sa taille normale, pour y revenir
     private Renderer rendu;                 // ce qui l'affiche : on change sa couleur en surbrillance
     private MaterialPropertyBlock surbrillance; // la couleur éclaircie (sans toucher au matériau partagé avec le tissu)
 
@@ -30,15 +30,27 @@ public class MiniatureCerfVolant : MonoBehaviour
         Mesh maillage = forme.CreerMaillage();
         maillage.hideFlags = HideFlags.DontSave; // refabriquée à chaque ouverture : inutile de l'enregistrer dans la scène
         GetComponent<MeshFilter>().sharedMesh = maillage;
-        GetComponent<MeshCollider>().sharedMesh = maillage;
+
+        // La zone que la main touche : la même forme, resserrée sur les côtés si "Largeur Zone" est sous 1 (ex. la raie, très large).
+        Mesh zone = maillage;
+        if (largeurZone < 1f)
+        {
+            zone = Instantiate(maillage);
+            zone.hideFlags = HideFlags.DontSave;
+            Vector3[] points = zone.vertices;
+            float milieu = maillage.bounds.center.x;
+            for (int i = 0; i < points.Length; i++)
+                points[i].x = milieu + (points[i].x - milieu) * largeurZone;
+            zone.vertices = points;
+            zone.RecalculateBounds();
+        }
+        GetComponent<MeshCollider>().sharedMesh = zone;
     }
 
     private void Start()
     {
         if (!Application.isPlaying)
             return; // dans l'éditeur, on ne fait qu'afficher la forme (pas de main à détecter)
-
-        tailleDeBase = transform.localScale;
 
         // La surbrillance = sa couleur normale mélangée à moitié avec du blanc.
         rendu = GetComponent<Renderer>();
@@ -47,25 +59,13 @@ public class MiniatureCerfVolant : MonoBehaviour
 
         // On s'abonne aux "événements" du XR Simple Interactable : il appellera nos fonctions au bon moment.
         detecteur = GetComponent<XRSimpleInteractable>();
-        detecteur.hoverEntered.AddListener(QuandLaMainArrive);
-        detecteur.hoverExited.AddListener(QuandLaMainPart);
         detecteur.selectEntered.AddListener(QuandOnChoisit);
-    }
 
-    private void QuandLaMainArrive(HoverEnterEventArgs infos)
-    {
-        transform.localScale = tailleDeBase * grossissement;
-        rendu.SetPropertyBlock(surbrillance);
-    }
-
-    private void QuandLaMainPart(HoverExitEventArgs infos)
-    {
-        // Le rayon et la main peuvent survoler en même temps : on ne rapetisse que si plus rien ne survole.
-        if (!detecteur.isHovered)
-        {
-            transform.localScale = tailleDeBase;
-            rendu.SetPropertyBlock(null); // "null" = on enlève la surbrillance : couleur normale
-        }
+        // Le survol (voir SurvolUnique) : seulement quand la main est vraiment dessus, et un seul choix à la fois (le dernier survolé).
+        // Celui qui compte grossit et s'éclaircit ; les autres reprennent leur taille et leur couleur ("null" = couleur normale).
+        SurvolUnique survol = gameObject.AddComponent<SurvolUnique>();
+        survol.Regler(grossissement);
+        survol.Choisissable += choisissable => rendu.SetPropertyBlock(choisissable ? surbrillance : null);
     }
 
     private void QuandOnChoisit(SelectEnterEventArgs infos)
