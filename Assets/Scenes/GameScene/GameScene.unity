@@ -1899,15 +1899,15 @@ PrefabInstance:
       objectReference: {fileID: 2139046050}
     - target: {fileID: 7400000000000000010, guid: 4c1862690ebd4062b4cab093344835fa, type: 3}
       propertyPath: 'compatibleReservoirs.Array.data[7]'
-      value:
+      value: 
       objectReference: {fileID: 1167081430}
     - target: {fileID: 7400000000000000010, guid: 4c1862690ebd4062b4cab093344835fa, type: 3}
       propertyPath: 'compatibleReservoirs.Array.data[8]'
-      value:
+      value: 
       objectReference: {fileID: 1025166104}
     - target: {fileID: 7400000000000000010, guid: 4c1862690ebd4062b4cab093344835fa, type: 3}
       propertyPath: 'compatibleReservoirs.Array.data[9]'
-      value:
+      value: 
       objectReference: {fileID: 129427226}
     - target: {fileID: 8462100000000000001, guid: 4c1862690ebd4062b4cab093344835fa, type: 3}
       propertyPath: sonPrise
@@ -6778,11 +6778,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8140000000000000004, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: 'm_Colliders.Array.data[2]'
-      value:
+      value: 
       objectReference: {fileID: 1167081429}
     - target: {fileID: 8140000000000000004, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: 'm_Colliders.Array.data[3]'
-      value:
+      value: 
       objectReference: {fileID: 1025166103}
     - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: paintColor.b
@@ -6810,7 +6810,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d578593b6a0abf940abff1ef9ce6958a, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PaintReservoir
 --- !u!65 &129427227 stripped
 BoxCollider:
@@ -13959,7 +13959,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: 61f2368f1361dfb4cafa84d343bcb9eb, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value:
+      value: 
       objectReference: {fileID: 2100000, guid: ae2a6df1b3202ab489d96cd6e6daf56f, type: 2}
     - target: {fileID: 919132149155446097, guid: 61f2368f1361dfb4cafa84d343bcb9eb, type: 3}
       propertyPath: m_Name
@@ -29407,15 +29407,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8140000000000000004, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: 'm_Colliders.Array.data[2]'
-      value:
+      value: 
       objectReference: {fileID: 1167081429}
     - target: {fileID: 8140000000000000004, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: 'm_Colliders.Array.data[3]'
-      value:
+      value: 
       objectReference: {fileID: 1025166103}
     - target: {fileID: 8140000000000000004, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: 'm_Colliders.Array.data[4]'
-      value:
+      value: 
       objectReference: {fileID: 129427227}
     - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: paintColor.b
@@ -60249,7 +60249,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1000921326
 Transform:
   m_ObjectHideFlags: 0
@@ -61200,7 +61200,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8140000000000000004, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: 'm_Colliders.Array.data[2]'
-      value:
+      value: 
       objectReference: {fileID: 1167081429}
     - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: paintColor.b
@@ -61233,7 +61233,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d578593b6a0abf940abff1ef9ce6958a, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PaintReservoir
 --- !u!1 &1025166105 stripped
 GameObject:
@@ -69196,7 +69196,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d578593b6a0abf940abff1ef9ce6958a, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PaintReservoir
 --- !u!1 &1167081431 stripped
 GameObject:
@@ -80185,7 +80185,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2
@@ -96420,7 +96420,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2

@@ -1,12 +1,13 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
-// FONCTIONNALITÉ : les crayons se lancent comme les bombes de peinture : lâchés, ils tombent (plus de retour instantané à leur place).
+// FONCTIONNALITÉ : les crayons (et le cutter de la découpe) se lancent comme les bombes de peinture : lâchés, ils tombent (plus de retour instantané à leur place).
 // Derrière le présentoir : pouf et retour après 2 s (ObjetsDerriereChevalet). Par terre : retour à leur place (RespawnZone).
 // Au repos, ils sont immobiles (pas de physique) : sinon, serrés sur la table, ils se poussent et "dansent".
 // Ils ne deviennent physiques qu'au moment où on les lâche, puis redeviennent immobiles dès qu'ils se sont arrêtés.
-// Rien à poser dans la scène : au chargement, ce script se met tout seul sur chaque crayon (Pen).
+// Rien à poser dans la scène : au chargement, ce script se met tout seul sur chaque crayon (Pen) et sur le cutter de la découpe.
 public class CrayonsLancables : MonoBehaviour
 {
     [SerializeField] private float vitesseRepos = 0.05f;  // en dessous de 5 cm/s, il est considéré comme arrêté
@@ -25,18 +26,39 @@ public class CrayonsLancables : MonoBehaviour
         SceneManager.sceneLoaded += (scene, mode) =>
         {
             // "Include" : aussi les crayons encore cachés (ils apparaissent à leur étape).
+            List<GameObject> objets = new List<GameObject>();
             foreach (Pen crayon in FindObjectsByType<Pen>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                objets.Add(crayon.gameObject);
+            // Le cutter aussi (il ne revient plus à sa place à chaque étape de la découpe),
+            // mais seulement s'il est suivi par un respawn (RespawnZone) : tombé par terre, il revient sur la table.
+            foreach (TraceurCutter traceur in FindObjectsByType<TraceurCutter>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                if (crayon.gameObject.scene != scene || crayon.TryGetComponent(out CrayonsLancables _))
+                XRGrabInteractable cutter = traceur.Pointe != null ? traceur.Pointe.GetComponentInParent<XRGrabInteractable>(true) : null;
+                if (cutter != null && !objets.Contains(cutter.gameObject) && SuiviParUnRespawn(cutter.transform))
+                    objets.Add(cutter.gameObject);
+            }
+
+            foreach (GameObject crayon in objets)
+            {
+                if (crayon.scene != scene || crayon.TryGetComponent(out CrayonsLancables _))
                     continue;
                 if (!crayon.TryGetComponent(out Rigidbody _) || !crayon.TryGetComponent(out XRGrabInteractable _))
                     continue;
                 // Le script qui le remettait à sa place dès qu'on le lâchait.
                 if (crayon.TryGetComponent(out Return retour))
                     retour.enabled = false;
-                crayon.gameObject.AddComponent<CrayonsLancables>();
+                crayon.AddComponent<CrayonsLancables>();
             }
         };
+    }
+
+    private static bool SuiviParUnRespawn(Transform objet)
+    {
+        foreach (RespawnZone zone in FindObjectsByType<RespawnZone>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            foreach (Transform suivi in zone.Objets)
+                if (suivi == objet)
+                    return true;
+        return false;
     }
 
     private void Awake()
