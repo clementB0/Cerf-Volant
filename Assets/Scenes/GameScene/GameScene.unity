@@ -29336,15 +29336,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: paintColor.b
-      value: 0.25490198
+      value: 0.4392157
       objectReference: {fileID: 0}
     - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: paintColor.g
-      value: 0.25490198
+      value: 0.4392157
       objectReference: {fileID: 0}
     - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: paintColor.r
-      value: 0.8117647
+      value: 0.81960785
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -53587,7 +53587,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 8140000000000000001, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: m_Name
-      value: MHS_Reservoir violet
+      value: MHS_Reservoir bleu
       objectReference: {fileID: 0}
     - target: {fileID: 8140000000000000001, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: m_IsActive
@@ -53607,15 +53607,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: paintColor.b
-      value: 0.36078432
+      value: 0.8235294
       objectReference: {fileID: 0}
     - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: paintColor.g
-      value: 0.13725491
+      value: 0.63529414
       objectReference: {fileID: 0}
     - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: paintColor.r
-      value: 0.38039216
+      value: 0.5176471
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -79221,15 +79221,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: paintColor.b
-      value: 0.6392157
+      value: 0.78039217
       objectReference: {fileID: 0}
     - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: paintColor.g
-      value: 0.39215687
+      value: 0.49803922
       objectReference: {fileID: 0}
     - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: paintColor.r
-      value: 0.4
+      value: 0.6901961
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -89936,15 +89936,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: paintColor.b
-      value: 0.2509804
+      value: 0.5137255
       objectReference: {fileID: 0}
     - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: paintColor.g
-      value: 0.57254905
+      value: 0.75686276
       objectReference: {fileID: 0}
     - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: paintColor.r
-      value: 0.4509804
+      value: 0.6784314
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -97323,7 +97323,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 8140000000000000001, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: m_Name
-      value: MHS_Reservoir marron
+      value: MHS_Reservoir orange
       objectReference: {fileID: 0}
     - target: {fileID: 8140000000000000001, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: m_IsActive
@@ -97343,15 +97343,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: paintColor.b
-      value: 0.22352941
+      value: 0.4862745
       objectReference: {fileID: 0}
     - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: paintColor.g
-      value: 0.29803923
+      value: 0.7294118
       objectReference: {fileID: 0}
     - target: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}
       propertyPath: paintColor.r
-      value: 0.5019608
+      value: 0.9529412
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
