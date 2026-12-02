@@ -1,12 +1,34 @@
 ﻿using UnityEngine;
 
-// FONCTIONNALITÉ : un livre ouvert posé sur la table, où arrivent les photos prises avec l'appareil (avec un "pouf").
-// 4 places (2 par page) ; à la 5e photo, elle remplace la plus ancienne.
-// À mettre sur un objet vide posé sur la table, à côté de l'appareil photo (le joueur est côté -z du livre).
+using System.Collections;
+using UnityEngine.InputSystem;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+
+// Le livre reçoit les photos de l'appareil et affiche le guide de fabrication quand on le prend en main.
+// Les illustrations du guide suivent l'ordre des étapes défini dans l'inspecteur.
 public class LivrePhotos : MonoBehaviour
 {
     [SerializeField] private ParticleSystem fumeePrefab; // le nuage de fumée (VFX/APPARITION)
     [SerializeField] private AudioClip sonPouf;          // le "pouf !" (SonFumee.wav)
+    [SerializeField] private Texture2D[] pagesGuide;
+    [SerializeField] private AudioClip sonTournePage;
+    [SerializeField] private Shader shaderPapier;
+
+    private const float LargeurPage = 0.162f;
+    private const float HauteurPage = 0.229f;
+    private const float DureeTournePage = 0.32f;
+
+    private XRGrabInteractable prise;
+    private Rigidbody corps;
+    private Pose poseTable;
+    private GameObject guide;
+    private Transform pivotFeuille;
+    private Material pageGauche;
+    private Material pageDroite;
+    private Material recto;
+    private Material verso;
+    private Coroutine tournePage;
+    private int pageActuelle;
 
     // Les 4 places des photos sur les pages (gauche haut, gauche bas, droite haut, droite bas), au-dessus du papier.
     private readonly Vector3[] places =
@@ -20,13 +42,153 @@ public class LivrePhotos : MonoBehaviour
 
     private void Start()
     {
+        papier = new Material(shaderPapier != null ? shaderPapier : Shader.Find("Universal Render Pipeline/Unlit"));
+        papier.color = Color.white;
+
+        if (pagesGuide != null && pagesGuide.Length != 0)
+            InstallerGuide();
+
         // Le livre ouvert, en formes simples : la couverture, deux pages crème, et le pli au milieu.
-        Bloc(new Vector3(0.36f, 0.012f, 0.25f), new Vector3(0f, 0.006f, 0f), new Color(0.72f, 0.23f, 0.23f), true);
+        Bloc(new Vector3(0.36f, 0.012f, 0.25f), new Vector3(0f, 0.006f, 0f), new Color(0.72f, 0.23f, 0.23f), prise == null);
         Bloc(new Vector3(0.165f, 0.01f, 0.23f), new Vector3(-0.087f, 0.016f, 0f), new Color(1f, 0.97f, 0.9f), false);
         Bloc(new Vector3(0.165f, 0.01f, 0.23f), new Vector3(0.087f, 0.016f, 0f), new Color(1f, 0.97f, 0.9f), false);
         Bloc(new Vector3(0.004f, 0.011f, 0.23f), new Vector3(0f, 0.017f, 0f), new Color(0.5f, 0.45f, 0.4f), false);
-        papier = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
-        papier.color = Color.white;
+    }
+
+    private void InstallerGuide()
+    {
+        // La prise XR utilise la couverture seule, avant la création des pages décoratives.
+        poseTable = new Pose(transform.position, transform.rotation);
+        BoxCollider couverture = gameObject.AddComponent<BoxCollider>();
+        couverture.size = new Vector3(0.36f, 0.022f, 0.25f);
+        couverture.center = Vector3.up * 0.011f;
+        corps = gameObject.AddComponent<Rigidbody>();
+        prise = gameObject.AddComponent<XRGrabInteractable>();
+        prise.useDynamicAttach = true; // garde la pose du livre au moment où la main le saisit
+        prise.throwOnDetach = false;
+        prise.selectEntered.AddListener(_ => AfficherGuide(true));
+        prise.selectExited.AddListener(_ => AfficherGuide(false));
+        prise.activated.AddListener(_ => TournerPage());
+
+        guide = new GameObject("Guide de fabrication");
+        guide.transform.SetParent(transform, false);
+        pageGauche = CreerPage("Page gauche", guide.transform, new Vector3(-0.083f, 0.024f, 0f), true);
+        pageDroite = CreerPage("Page droite", guide.transform, new Vector3(0.083f, 0.024f, 0f), false);
+
+        // Le recto emporte l'ancienne page droite et le verso découvre la page gauche suivante.
+        pivotFeuille = new GameObject("Pli de la feuille").transform;
+        pivotFeuille.SetParent(guide.transform, false);
+        pivotFeuille.localPosition = Vector3.up * 0.0255f;
+        recto = CreerPage("Recto", pivotFeuille, Vector3.right * 0.083f, false);
+        verso = CreerPage("Verso", pivotFeuille, new Vector3(0.083f, -0.0005f, 0f), true, true);
+        AfficherGuide(false);
+    }
+
+    private Material CreerPage(string nom, Transform parent, Vector3 position, bool gauche, bool dos = false)
+    {
+        GameObject surface = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        surface.name = nom;
+        Collider obstacle = surface.GetComponent<Collider>();
+        obstacle.enabled = false;
+        Destroy(obstacle);
+        surface.transform.SetParent(parent, false);
+        surface.transform.localPosition = position;
+        surface.transform.localRotation = Quaternion.Euler(90f, 0f, 0f) * Quaternion.Euler(0f, dos ? 180f : 0f, 0f);
+        surface.transform.localScale = new Vector3(LargeurPage, HauteurPage, 1f);
+
+        // Les deux moitiés viennent de la même planche 2048 × 1024, cadrée sur les pages imprimées.
+        // Les annotations de travail sont en dehors de ce rectangle.
+        Material matiere = new Material(papier);
+        matiere.mainTextureScale = new Vector2(695f / 2048f, 983f / 1024f);
+        matiere.mainTextureOffset = new Vector2((gauche ? 198f : 893f) / 2048f, 12f / 1024f);
+        surface.GetComponent<Renderer>().sharedMaterial = matiere;
+        return matiere;
+    }
+
+    private void Update()
+    {
+        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+            TournerPage();
+    }
+
+    private void FixedUpdate()
+    {
+        // Un livre lâché hors de la table revient à sa place et reste disponible pour la suite.
+        if (prise == null || prise.isSelected || corps.position.y >= 0.3f)
+            return;
+
+        corps.position = poseTable.position;
+        corps.rotation = poseTable.rotation;
+        corps.linearVelocity = Vector3.zero;
+        corps.angularVelocity = Vector3.zero;
+    }
+
+    private void AfficherGuide(bool ouvert)
+    {
+        if (tournePage != null)
+        {
+            StopCoroutine(tournePage);
+            tournePage = null;
+        }
+
+        // Au lâcher, une feuille en mouvement est rangée et la lecture reprend à la dernière étape atteinte.
+        pivotFeuille.gameObject.SetActive(false);
+        pageGauche.mainTexture = pagesGuide[pageActuelle];
+        pageDroite.mainTexture = pagesGuide[pageActuelle];
+        guide.SetActive(ouvert);
+        foreach (GameObject photo in photos)
+        {
+            if (photo != null)
+                photo.SetActive(!ouvert);
+        }
+    }
+
+    private void TournerPage()
+    {
+        // La gâchette XR et le clic du simulateur partagent le même verrou pendant le feuilletage.
+        if (prise == null || !prise.isSelected || tournePage != null || pagesGuide.Length < 2)
+            return;
+
+        tournePage = StartCoroutine(AnimerFeuille());
+    }
+
+    private IEnumerator AnimerFeuille()
+    {
+        recto.mainTexture = pagesGuide[pageActuelle];
+        pageActuelle = (pageActuelle + 1) % pagesGuide.Length;
+        verso.mainTexture = pagesGuide[pageActuelle];
+        pageDroite.mainTexture = pagesGuide[pageActuelle];
+        pivotFeuille.localRotation = Quaternion.identity;
+        pivotFeuille.gameObject.SetActive(true);
+
+        if (sonTournePage != null)
+            AudioSource.PlayClipAtPoint(sonTournePage, transform.position, 0.75f);
+
+        for (float temps = 0f; temps < DureeTournePage; temps += Time.deltaTime)
+        {
+            float angle = Mathf.SmoothStep(0f, 180f, temps / DureeTournePage);
+            pivotFeuille.localRotation = Quaternion.AngleAxis(angle, Vector3.forward);
+            yield return null;
+        }
+
+        pageGauche.mainTexture = pagesGuide[pageActuelle];
+        pivotFeuille.gameObject.SetActive(false);
+        tournePage = null;
+    }
+
+    private void OnDisable()
+    {
+        if (guide != null)
+            AfficherGuide(false);
+    }
+
+    private void OnDestroy()
+    {
+        Destroy(pageGauche);
+        Destroy(pageDroite);
+        Destroy(recto);
+        Destroy(verso);
+        Destroy(papier);
     }
 
     // Appelé par AppareilPhoto : la photo apparaît dans le livre avec un "pouf".
@@ -52,11 +214,13 @@ public class LivrePhotos : MonoBehaviour
         dessin.transform.SetParent(cadre.transform, false);
         dessin.transform.localPosition = new Vector3(0f, 0.07f, -0.002f); // un peu plus haut (le bas du cadre est plus large) et juste au-dessus du blanc
         dessin.transform.localScale = new Vector3(0.85f, 0.72f, 1f);
-        Material matiere = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+        Material matiere = new Material(papier);
         matiere.mainTexture = image;
         dessin.GetComponent<Renderer>().material = matiere;
 
         photos[place] = cadre;
+        if (guide != null && guide.activeSelf)
+            cadre.SetActive(false);
         Pouf(cadre.transform.position);
     }
 
@@ -68,8 +232,12 @@ public class LivrePhotos : MonoBehaviour
         bloc.transform.localPosition = place;
         bloc.transform.localScale = taille;
         if (!garderCollider)
-            Destroy(bloc.GetComponent<Collider>()); // seule la couverture a un collider (l'appareil peut se poser dessus)
-        Material matiere = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+        {
+            Collider obstacle = bloc.GetComponent<Collider>();
+            obstacle.enabled = false;
+            Destroy(obstacle); // seule la couverture participe aux collisions
+        }
+        Material matiere = new Material(papier);
         matiere.color = couleur;
         bloc.GetComponent<Renderer>().material = matiere;
     }
