@@ -96099,7 +96099,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Cerf-volant
+  m_text: L'envol
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 0d9fb8e267cfbd64cbe5ecc985494d12, type: 2}
   m_sharedMaterial: {fileID: 5320593028891147752, guid: 0d9fb8e267cfbd64cbe5ecc985494d12, type: 2}
