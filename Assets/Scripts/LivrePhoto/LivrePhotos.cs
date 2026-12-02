@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 using System.Collections;
 using UnityEngine.InputSystem;
@@ -29,6 +29,11 @@ public class LivrePhotos : MonoBehaviour
     private Material verso;
     private Coroutine tournePage;
     private int pageActuelle;
+    private int phaseSuivie;
+    private bool dessinCommence;
+    private ChoixCerfVolant choix;
+    private TransitionDecoupePeinture decoupe;
+    private FinPeinture peinture;
 
     // Les 4 places des photos sur les pages (gauche haut, gauche bas, droite haut, droite bas), au-dessus du papier.
     private readonly Vector3[] places =
@@ -66,8 +71,9 @@ public class LivrePhotos : MonoBehaviour
         prise = gameObject.AddComponent<XRGrabInteractable>();
         prise.useDynamicAttach = true; // garde la pose du livre au moment où la main le saisit
         prise.throwOnDetach = false;
-        prise.selectEntered.AddListener(_ => AfficherGuide(true));
-        prise.selectExited.AddListener(_ => AfficherGuide(false));
+        choix = FindFirstObjectByType<ChoixCerfVolant>(FindObjectsInactive.Include);
+        decoupe = FindFirstObjectByType<TransitionDecoupePeinture>(FindObjectsInactive.Include);
+        peinture = FindFirstObjectByType<FinPeinture>(FindObjectsInactive.Include);
         prise.activated.AddListener(_ => TournerPage());
 
         guide = new GameObject("Guide de fabrication");
@@ -81,7 +87,7 @@ public class LivrePhotos : MonoBehaviour
         pivotFeuille.localPosition = Vector3.up * 0.0255f;
         recto = CreerPage("Recto", pivotFeuille, Vector3.right * 0.083f, false);
         verso = CreerPage("Verso", pivotFeuille, new Vector3(0.083f, -0.0005f, 0f), true, true);
-        AfficherGuide(false);
+        AfficherGuide();
     }
 
     private Material CreerPage(string nom, Transform parent, Vector3 position, bool gauche, bool dos = false)
@@ -107,6 +113,27 @@ public class LivrePhotos : MonoBehaviour
 
     private void Update()
     {
+        // Une transition reprend la main sur le feuilletage libre une seule fois.
+        // Si une feuille bouge déjà, on attend sa fin avant de rejoindre la nouvelle étape.
+        if (guide != null)
+        {
+            if (peinture != null && peinture.DessinEnCours)
+                dessinCommence = true;
+
+            int phase = 0;
+            if (dessinCommence && !peinture.DessinEnCours) phase = 4;
+            else if (peinture != null && peinture.PeintureTerminee) phase = 3;
+            else if (decoupe != null && decoupe.BombesDisponibles) phase = 2;
+            else if (choix != null && choix.AtelierChoisi != null) phase = 1;
+
+            if (phase > phaseSuivie && tournePage == null && phase < pagesGuide.Length)
+            {
+                phaseSuivie = phase;
+                if (phase != pageActuelle)
+                    tournePage = StartCoroutine(AnimerFeuille(phase));
+            }
+        }
+
         if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
             TournerPage();
     }
@@ -123,7 +150,7 @@ public class LivrePhotos : MonoBehaviour
         corps.angularVelocity = Vector3.zero;
     }
 
-    private void AfficherGuide(bool ouvert)
+    private void AfficherGuide()
     {
         if (tournePage != null)
         {
@@ -131,15 +158,15 @@ public class LivrePhotos : MonoBehaviour
             tournePage = null;
         }
 
-        // Au lâcher, une feuille en mouvement est rangée et la lecture reprend à la dernière étape atteinte.
+        // Au chargement ou après interruption, les deux faces fixes affichent la même étape.
         pivotFeuille.gameObject.SetActive(false);
         pageGauche.mainTexture = pagesGuide[pageActuelle];
         pageDroite.mainTexture = pagesGuide[pageActuelle];
-        guide.SetActive(ouvert);
+        guide.SetActive(true);
         foreach (GameObject photo in photos)
         {
             if (photo != null)
-                photo.SetActive(!ouvert);
+                photo.SetActive(false);
         }
     }
 
@@ -149,13 +176,13 @@ public class LivrePhotos : MonoBehaviour
         if (prise == null || !prise.isSelected || tournePage != null || pagesGuide.Length < 2)
             return;
 
-        tournePage = StartCoroutine(AnimerFeuille());
+        tournePage = StartCoroutine(AnimerFeuille((pageActuelle + 1) % pagesGuide.Length));
     }
 
-    private IEnumerator AnimerFeuille()
+    private IEnumerator AnimerFeuille(int destination)
     {
         recto.mainTexture = pagesGuide[pageActuelle];
-        pageActuelle = (pageActuelle + 1) % pagesGuide.Length;
+        pageActuelle = destination;
         verso.mainTexture = pagesGuide[pageActuelle];
         pageDroite.mainTexture = pagesGuide[pageActuelle];
         pivotFeuille.localRotation = Quaternion.identity;
@@ -179,7 +206,7 @@ public class LivrePhotos : MonoBehaviour
     private void OnDisable()
     {
         if (guide != null)
-            AfficherGuide(false);
+            AfficherGuide();
     }
 
     private void OnDestroy()
