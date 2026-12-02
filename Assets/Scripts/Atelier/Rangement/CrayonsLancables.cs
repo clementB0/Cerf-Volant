@@ -3,11 +3,9 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
-// FONCTIONNALITÉ : les crayons (et le cutter de la découpe) se lancent comme les bombes de peinture : lâchés, ils tombent (plus de retour instantané à leur place).
-// Derrière le présentoir : pouf et retour après 2 s (ObjetsDerriereChevalet). Par terre : retour à leur place (RespawnZone).
-// Au repos, ils sont immobiles (pas de physique) : sinon, serrés sur la table, ils se poussent et "dansent".
-// Ils ne deviennent physiques qu'au moment où on les lâche, puis redeviennent immobiles dès qu'ils se sont arrêtés.
-// Rien à poser dans la scène : au chargement, ce script se met tout seul sur chaque crayon (Pen) et sur le cutter de la découpe.
+// Rend le cutter lançable et conserve l’ancien comportement des crayons dans les scènes de test.
+// Dans GameScene, les crayons utilisent Return et retrouvent leur place sur la table au lâcher.
+// Pour un outil lançable, la physique s’arrête au repos afin que les outils voisins ne se poussent pas.
 public class CrayonsLancables : MonoBehaviour
 {
     [SerializeField] private float vitesseRepos = 0.05f;  // en dessous de 5 cm/s, il est considéré comme arrêté
@@ -25,10 +23,10 @@ public class CrayonsLancables : MonoBehaviour
     {
         SceneManager.sceneLoaded += (scene, mode) =>
         {
-            // "Include" : aussi les crayons encore cachés (ils apparaissent à leur étape).
             List<GameObject> objets = new List<GameObject>();
-            foreach (Pen crayon in FindObjectsByType<Pen>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                objets.Add(crayon.gameObject);
+            if (scene.name != "GameScene")
+                foreach (Pen crayon in FindObjectsByType<Pen>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    objets.Add(crayon.gameObject);
             // Le cutter aussi (il ne revient plus à sa place à chaque étape de la découpe),
             // mais seulement s'il est suivi par un respawn (RespawnZone) : tombé par terre, il revient sur la table.
             foreach (TraceurCutter traceur in FindObjectsByType<TraceurCutter>(FindObjectsInactive.Include, FindObjectsSortMode.None))

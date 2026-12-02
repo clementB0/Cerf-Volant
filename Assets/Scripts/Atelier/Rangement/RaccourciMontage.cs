@@ -11,7 +11,9 @@ public class RaccourciMontage : MonoBehaviour
     // Les scripts qui enchaînent les étapes tout seuls (TransitionDecoupePeinture, FinPeinture, ChoixMotifAvantDessin) :
     // on les arrête, sinon ils feraient réapparaître les bombes ou les crayons quelques secondes plus tard.
     [SerializeField] private MonoBehaviour[] transitions;
-    [SerializeField] private GameObject[] aCacher;      // tout ce qui ne sert plus au montage : le cutter, les 3 bombes, la boîte de crayons, le choix du motif
+    [SerializeField] private GameObject[] aCacher;      // les outils des étapes que le raccourci saute
+    [SerializeField] private CoffreAtelier coffre;
+    [SerializeField] private GameObject panneauMotif;
     [SerializeField] private Component boutonMontage;   // le bouton rouge "Passer au montage" : caché aussi
 
     private ChoixCerfVolant choix;
@@ -69,10 +71,15 @@ public class RaccourciMontage : MonoBehaviour
             if (transition != null)
                 transition.StopAllCoroutines();
 
-        // 3) On cache les outils des étapes sautées.
-        foreach (GameObject objet in aCacher)
-            if (objet != null)
-                objet.SetActive(false);
+        // 3) Les outils déjà sortis rejoignent le coffre. Le panneau de choix reste une interface.
+        if (coffre != null)
+            coffre.Ranger(aCacher);
+        else
+            foreach (GameObject objet in aCacher)
+                if (objet != null)
+                    objet.SetActive(false);
+        if (panneauMotif != null)
+            panneauMotif.SetActive(false);
         if (boutonMontage != null)
             boutonMontage.gameObject.SetActive(false);
 

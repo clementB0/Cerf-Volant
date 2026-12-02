@@ -34,7 +34,7 @@ public class ObjetsDerriereChevalet : MonoBehaviour
         {
             foreach (Transform outil in zone.Objets)
             {
-                if (outil == null || !outil.gameObject.activeInHierarchy || !EstDerriere(outil.position) || EstTenu(outil))
+                if (outil == null || !outil.gameObject.activeInHierarchy || !EstDerriere(outil.position) || RetourBloque(outil))
                 {
                     arrives.Remove(outil);
                     continue;
@@ -64,12 +64,12 @@ public class ObjetsDerriereChevalet : MonoBehaviour
         return loin > 0.02f && ecart.y > -0.1f && ecart.y < hauteur;
     }
 
-    // Tenu dans une main, ou pot clipsé sur le pistolet : on n'y touche pas.
-    private static bool EstTenu(Transform outil)
+    // On laisse en place les outils tenus, les pots clipsés et les outils dont le coffre a coupé la prise.
+    private static bool RetourBloque(Transform outil)
     {
         if (outil.TryGetComponent(out PaintReservoir pot) && pot.OnRail)
             return true;
         XRGrabInteractable prise = outil.GetComponentInChildren<XRGrabInteractable>();
-        return prise != null && prise.isSelected;
+        return prise != null && (prise.isSelected || !prise.enabled);
     }
 }

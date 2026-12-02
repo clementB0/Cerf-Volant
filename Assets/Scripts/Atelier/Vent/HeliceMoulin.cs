@@ -3,7 +3,7 @@ using UnityEngine.SceneManagement;
 
 // FONCTIONNALITÉ : l'hélice du moulin (l'objet "Helice" du modèle SM_Moulin) tourne doucement, comme poussée par le vent.
 // Elle tourne autour de son moyeu, sur son axe le plus fin (une hélice est plate : c'est l'axe qui la traverse).
-// Rien à poser dans la scène : au chargement, ce script se met tout seul sur chaque hélice de moulin.
+// Au chargement, le script se branche sur les hélices. Il alimente aussi TraitsDeVent si le composant est présent.
 // L'hélice ne doit pas être cochée "Static" dans l'Inspector (sinon Unity la fige et elle ne peut pas tourner).
 public class HeliceMoulin : MonoBehaviour
 {
@@ -13,6 +13,8 @@ public class HeliceMoulin : MonoBehaviour
     private Transform forme;   // l'objet qui porte le maillage de l'hélice
     private Vector3 centre;    // le moyeu, dans le repère du maillage
     private Vector3 axe;       // l'axe de rotation, dans le repère du maillage
+
+    private TraitsDeVent traits;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Brancher()
@@ -35,6 +37,7 @@ public class HeliceMoulin : MonoBehaviour
             return;
         }
         forme = filtre.transform;
+        traits = GetComponent<TraitsDeVent>();
         Bounds boite = filtre.sharedMesh.bounds;
         centre = boite.center;
         // L'axe le plus fin de la boîte autour de l'hélice.
@@ -48,6 +51,15 @@ public class HeliceMoulin : MonoBehaviour
     {
         // Le vent change doucement de force (Perlin = une valeur au hasard qui varie sans à-coups).
         float vent = 1f + (Mathf.PerlinNoise(Time.time * 0.15f, 0f) * 2f - 1f) * variation;
-        transform.RotateAround(forme.TransformPoint(centre), forme.TransformDirection(axe), vitesse * vent * Time.deltaTime);
+        Vector3 moyeu = forme.TransformPoint(centre);
+        Vector3 axeMonde = forme.TransformDirection(axe);
+        transform.RotateAround(moyeu, axeMonde, vitesse * vent * Time.deltaTime);
+        if (traits != null)
+        {
+            // Le signe de l’axe du maillage est arbitraire. On l’oriente du moyeu vers le bâtiment.
+            Vector3 versBatiment = transform.parent.position - moyeu;
+            Vector3 direction = Vector3.Dot(axeMonde, versBatiment) >= 0f ? axeMonde : -axeMonde;
+            traits.SoufflerAuMoulin(moyeu, direction * (4f * vent));
+        }
     }
 }

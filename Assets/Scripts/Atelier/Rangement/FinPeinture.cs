@@ -3,13 +3,14 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
-// Gère le retrait du spray et le passage du dessin au montage.
+// Enchaîne peinture, dessin et montage. Chaque validation retire seulement les outils de la phase finie.
 public class FinPeinture : MonoBehaviour
 {
     [SerializeField] private GameObject[] bombes;
     [SerializeField] private GameObject[] crayons;
     [SerializeField] private XRBaseInteractable boutonMontage;
     [SerializeField] private ParticleSystem fumeePrefab;
+    [SerializeField] private CoffreAtelier coffre;
 
     [SerializeField, Min(0f)]
     private float delaiDisparition = 0.2f;
@@ -38,7 +39,7 @@ public class FinPeinture : MonoBehaviour
 
     private IEnumerator TransitionVersMontage(UnityEvent suite)
     {
-        yield return Disparition(bombes);
+        yield return RetirerOutils(bombes);
 
         if (boutonMontage != null)
         {
@@ -57,7 +58,7 @@ public class FinPeinture : MonoBehaviour
             yield return new WaitUntil(() => !DessinEnCours);
             boutonMontage.selectEntered.RemoveListener(ValiderDessin);
             boutonMontage.gameObject.SetActive(false);
-            yield return Disparition(crayons);
+            yield return RetirerOutils(crayons);
         }
 
         suite?.Invoke();
@@ -68,8 +69,15 @@ public class FinPeinture : MonoBehaviour
         DessinEnCours = false;
     }
 
-    private IEnumerator Disparition(GameObject[] outils)
+    private IEnumerator RetirerOutils(GameObject[] outils)
     {
+        if (coffre != null)
+        {
+            yield return coffre.Ranger(outils);
+            yield break;
+        }
+
+        // Les scènes de test dépourvues de coffre conservent le retrait dans la fumée.
         yield return null;
 
         foreach (GameObject bombe in outils)

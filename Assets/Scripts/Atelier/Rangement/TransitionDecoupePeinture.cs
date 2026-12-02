@@ -2,13 +2,14 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
-// Fait disparaître le cutter puis rend les outils de peinture disponibles dans l’atelier.
+// Retire le cutter à la fin de la découpe, puis rend les outils de peinture disponibles.
 public class TransitionDecoupePeinture : MonoBehaviour
 {
     [Header("Outils")]
     [SerializeField] private GameObject cutter;
     [SerializeField, InspectorName("Outils de peinture")] private GameObject[] bombes;
     [SerializeField] private TemplateChoice templateChoice;
+    [SerializeField] private CoffreAtelier coffre;
 
     [Header("Effet")]
     [SerializeField] private ParticleSystem fumeePrefab;
@@ -69,6 +70,38 @@ public class TransitionDecoupePeinture : MonoBehaviour
         // Laisse les événements de découpe finir leur travail.
         yield return null;
 
+        if (coffre != null)
+            yield return coffre.Ranger(cutter);
+        else
+            yield return CacherCutterDansLaFumee();
+
+        if (templateChoice != null)
+        {
+            templateChoice.Show(piece);
+            yield return new WaitUntil(() => templateChoice.HasChosen);
+        }
+
+        // Un nuage à l'emplacement de chaque bombe.
+        foreach (GameObject bombe in bombes)
+        {
+            if (bombe != null)
+                CreerFumee(bombe.transform.position);
+        }
+
+        yield return new WaitForSeconds(delaiBascule);
+
+        foreach (GameObject bombe in bombes)
+        {
+            if (bombe != null)
+                bombe.SetActive(true);
+        }
+        // Les réactions au spray commencent quand les bombes deviennent utilisables.
+        BombesDisponibles = true;
+    }
+
+    // Dans les scènes sans coffre, le cutter garde sa transition d’origine.
+    private IEnumerator CacherCutterDansLaFumee()
+    {
         XRGrabInteractable grab =
             cutter.GetComponent<XRGrabInteractable>();
 
@@ -109,28 +142,6 @@ public class TransitionDecoupePeinture : MonoBehaviour
             Mathf.Max(0f, dureeFumee - delaiBascule)
         );
 
-        if (templateChoice != null)
-        {
-            templateChoice.Show(piece);
-            yield return new WaitUntil(() => templateChoice.HasChosen);
-        }
-
-        // Un nuage à l'emplacement de chaque bombe.
-        foreach (GameObject bombe in bombes)
-        {
-            if (bombe != null)
-                CreerFumee(bombe.transform.position);
-        }
-
-        yield return new WaitForSeconds(delaiBascule);
-
-        foreach (GameObject bombe in bombes)
-        {
-            if (bombe != null)
-                bombe.SetActive(true);
-        }
-        // Les réactions au spray commencent quand les bombes deviennent utilisables.
-        BombesDisponibles = true;
     }
 
     private void CreerFumee(Vector3 position)
