@@ -107983,8 +107983,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PatronPointilles
   forme: {fileID: 0}
   traceOuvert:
-  - {x: -0.2, y: -0.1}
-  - {x: 0.2, y: 0.1}
+  - {x: -0.11, y: -0.055}
+  - {x: 0.11, y: 0.055}
   ecartEntreTraits: 0.045
   epaisseurTrait: 0.007
   materiauTrait: {fileID: 2100000, guid: 632ed4ed64a6703499f974e6b86b7209, type: 2}
@@ -108061,6 +108061,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CutCoupon
   upperPiece: {fileID: 2001000018}
   lowerPiece: {fileID: 2001000027}
+  demiTaillePapier: {x: 0.2, y: 0.1}
 --- !u!1 &2001000015
 GameObject:
   m_ObjectHideFlags: 0

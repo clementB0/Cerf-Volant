@@ -6,6 +6,9 @@ public class CutCoupon : MonoBehaviour
 {
     [SerializeField] private MeshFilter upperPiece;
     [SerializeField] private MeshFilter lowerPiece;
+    [Tooltip("Demi-largeur et demi-hauteur du papier. Laisser à 0 : le papier s'arrête au bout du tracé. " +
+             "Plus grand : le tracé, plus court, reste au milieu sur la même diagonale (ex. pour ne pas dépasser d'une image).")]
+    [SerializeField] private Vector2 demiTaillePapier;
 
     private PatronPointilles pattern;
     private Vector3 acrossCut;
@@ -25,6 +28,13 @@ public class CutCoupon : MonoBehaviour
         Vector2 start = corners[0];
         Vector2 end = corners[1];
         acrossCut = Vector2.Perpendicular((end - start).normalized);
+        if (demiTaillePapier.x > 0f && demiTaillePapier.y > 0f)
+        {
+            // Les coins du papier, sur la diagonale du tracé : la découpe va toujours d'un coin à l'autre.
+            Vector2 milieu = (start + end) / 2f;
+            start = milieu - demiTaillePapier;
+            end = milieu + demiTaillePapier;
+        }
         upperMesh = BuildPiece(upperPiece, start, end, new Vector2(start.x, end.y), start, end);
         lowerMesh = BuildPiece(lowerPiece, start, new Vector2(end.x, start.y), end, start, end);
     }
