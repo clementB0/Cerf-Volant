@@ -6,7 +6,7 @@ public sealed class VentDuDecor : MonoBehaviour
     [SerializeField] private Transform nuages;
     [SerializeField] private Transform[] herbes = System.Array.Empty<Transform>();
     [SerializeField, Min(0f)] private float deriveNuages = 10f;
-    [SerializeField, Range(0f, 5f)] private float inclinaisonHerbe = 1.2f;
+    [SerializeField, Range(0f, 5f)] private float inclinaisonHerbe = 0.5f;
 
     private Vector3 positionNuages;
     private Quaternion[] rotationsHerbes;
@@ -39,7 +39,7 @@ public sealed class VentDuDecor : MonoBehaviour
         float arriveeDuVent = Mathf.Clamp01(temps);
         for (int i = 0; i < herbes.Length; i++)
         {
-            float angle = inclinaisonHerbe * arriveeDuVent * Mathf.Sin(temps * 1.1f + phasesHerbes[i]);
+            float angle = inclinaisonHerbe * arriveeDuVent * Mathf.Sin(temps * 0.7f + phasesHerbes[i]);
             herbes[i].localRotation = rotationsHerbes[i] * Quaternion.AngleAxis(angle, Vector3.forward);
         }
     }

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -76,6 +77,122 @@ public static class SortirCrayonsDeLaBoite
         EditorSceneManager.MarkSceneDirty(scene);
         Selection.activeGameObject = rangee;
         Debug.Log(crayons.Length + " crayons posés debout sur la table, mine en haut. Fais Ctrl+S pour enregistrer la scène.");
+    }
+
+    // Menu "Clement > Crayons : coucher les grands et moyens devant le joueur".
+    // Les crayons "_Grand" puis "_Moyen" de Crayons_Dessin sont couchés à plat sur la table, côte à côte,
+    // la mine vers le fond, au bord de la table côté joueur. Les petits ne bougent pas.
+    // Return et RespawnZone retiennent leur place au lancement : ils reviennent là, couchés.
+    [MenuItem("Clement/Crayons : coucher les grands et moyens devant le joueur")]
+    private static void Coucher()
+    {
+        Scene scene = SceneManager.GetActiveScene();
+        GameObject rangee = TrouverALaRacine(scene, "Crayons_Dessin");
+        GameObject table = GameObject.Find("Table");
+        if (rangee == null || table == null)
+        {
+            EditorUtility.DisplayDialog("Crayons", "Il faut \"Crayons_Dessin\" et \"Table\" dans la scène ouverte.", "OK");
+            return;
+        }
+
+        List<Pen> crayons = new List<Pen>();
+        foreach (string taille in new[] { "_Grand", "_Moyen" })
+        {
+            List<Pen> memeTaille = new List<Pen>();
+            foreach (Pen pen in rangee.GetComponentsInChildren<Pen>(true))
+                if (pen.name.Contains(taille))
+                    memeTaille.Add(pen);
+            memeTaille.Sort((a, b) => string.CompareOrdinal(a.name, b.name)); // Crayon_01, Crayon_02... dans l'ordre
+            crayons.AddRange(memeTaille);
+        }
+        if (crayons.Count == 0)
+            return;
+
+        // Le dessus de la table, et la direction de la table vers le joueur (la caméra principale).
+        Bounds dessus = BoiteDe(table);
+        Camera joueur = Camera.main;
+        Vector3 versJoueur = joueur != null ? joueur.transform.position - dessus.center : -rangee.transform.forward;
+        versJoueur.y = 0f;
+        versJoueur = versJoueur.sqrMagnitude > 1e-6f ? versJoueur.normalized : Vector3.back;
+        Vector3 droite = Vector3.Cross(Vector3.up, versJoueur);
+
+        // Le bord de la table côté joueur, en face du joueur.
+        Vector3 bord = dessus.ClosestPoint(dessus.center + versJoueur * 10f);
+        float longueurMax = 0f;
+        foreach (Pen pen in crayons)
+            longueurMax = Mathf.Max(longueurMax, Longueur(pen));
+        Vector3 milieuRangee = bord - versJoueur * (longueurMax / 2f + margeBord);
+        if (joueur != null)
+            milieuRangee += droite * Mathf.Clamp(Vector3.Dot(joueur.transform.position - milieuRangee, droite), -dessus.extents.x / 2f, dessus.extents.x / 2f);
+
+        Undo.SetCurrentGroupName("Coucher les crayons devant le joueur");
+        int groupe = Undo.GetCurrentGroup();
+        for (int i = 0; i < crayons.Count; i++)
+        {
+            Vector3 place = milieuRangee + droite * ((i - (crayons.Count - 1) / 2f) * ecartCouches);
+            PoserCouche(crayons[i], place, -versJoueur, dessus.max.y);
+        }
+        Undo.CollapseUndoOperations(groupe);
+        EditorSceneManager.MarkSceneDirty(scene);
+        Debug.Log(crayons.Count + " crayons couchés sur la table devant le joueur. Fais Ctrl+S pour enregistrer la scène.");
+    }
+
+    private const float ecartCouches = 0.04f; // 4 cm entre le milieu de deux crayons couchés
+    private const float margeBord = 0.05f;    // le bout des crayons reste à 5 cm du bord de la table
+
+    // Un crayon couché : à plat, la mine vers "versLaMine", son milieu à "place", posé sur la table.
+    private static void PoserCouche(Pen pen, Vector3 place, Vector3 versLaMine, float hauteurTable)
+    {
+        Transform crayon = pen.transform;
+        Undo.RecordObject(crayon, "Coucher le crayon");
+
+        MeshFilter forme = crayon.GetComponent<MeshFilter>();
+        Vector3 milieu = forme != null && forme.sharedMesh != null
+            ? crayon.TransformPoint(forme.sharedMesh.bounds.center)
+            : crayon.position;
+        Transform pointe = crayon.Find("Pointe");
+        Vector3 axe = pointe != null ? pointe.position - milieu : crayon.up;
+
+        Quaternion tour = Quaternion.FromToRotation(axe, versLaMine);
+        crayon.SetPositionAndRotation(milieu + tour * (crayon.position - milieu), tour * crayon.rotation);
+
+        Vector3 decalage = place - milieu;
+        decalage.y = 0f;
+        crayon.position += decalage;
+
+        float bas = float.MaxValue;
+        foreach (MeshFilter morceau in crayon.GetComponentsInChildren<MeshFilter>(true))
+            bas = Mathf.Min(bas, PointLePlusBas(morceau));
+        if (bas != float.MaxValue)
+            crayon.position += Vector3.up * (hauteurTable - bas + audessus);
+    }
+
+    // La longueur d'un crayon : du milieu à la mine, deux fois.
+    private static float Longueur(Pen pen)
+    {
+        MeshFilter forme = pen.GetComponent<MeshFilter>();
+        Transform pointe = pen.transform.Find("Pointe");
+        if (forme == null || forme.sharedMesh == null || pointe == null)
+            return 0.15f;
+        return 2f * Vector3.Distance(pen.transform.TransformPoint(forme.sharedMesh.bounds.center), pointe.position);
+    }
+
+    // La boîte de la table dans le monde : son collider s'il en a un, sinon ses formes.
+    private static Bounds BoiteDe(GameObject objet)
+    {
+        Collider[] colliders = objet.GetComponentsInChildren<Collider>();
+        if (colliders.Length > 0)
+        {
+            Bounds b = colliders[0].bounds;
+            foreach (Collider c in colliders)
+                b.Encapsulate(c.bounds);
+            return b;
+        }
+        Renderer[] rendus = objet.GetComponentsInChildren<Renderer>();
+        Bounds r = rendus.Length > 0 ? rendus[0].bounds : new Bounds(objet.transform.position, Vector3.zero);
+        foreach (Renderer rendu in rendus)
+            r.Encapsulate(rendu.bounds);
+        return r;
     }
 
     // Un crayon : debout, la mine en haut, son milieu à "place", son pied sur la table.

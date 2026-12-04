@@ -1373,7 +1373,7 @@ MonoBehaviour:
   - {fileID: 1756916239}
   - {fileID: 778759118}
   deriveNuages: 10
-  inclinaisonHerbe: 1.2
+  inclinaisonHerbe: 0.5
 --- !u!4 &24015305
 Transform:
   m_ObjectHideFlags: 0
@@ -108167,7 +108167,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!223 &2001000021
 Canvas:
   m_ObjectHideFlags: 0
