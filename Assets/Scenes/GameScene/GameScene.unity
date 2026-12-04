@@ -34164,6 +34164,8 @@ MonoBehaviour:
   - {fileID: 1822176501}
   - {fileID: 1920764783}
   - {fileID: 38998613}
+  fumeePrefab: {fileID: 5925184788085688080, guid: f6753a47ca074b4588f73a5bf092f39d, type: 3}
+  sonPouf: {fileID: 8300000, guid: f5a31088b1003eb6a7039944778bc016, type: 3}
 --- !u!65 &586848752
 BoxCollider:
   m_ObjectHideFlags: 0

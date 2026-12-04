@@ -7,6 +7,10 @@ public class RespawnZone : MonoBehaviour
     [Tooltip("Glisse ici les objets de la scène qui doivent revenir à leur point de départ.")]
     [SerializeField] private List<GameObject> objetsAutorises = new List<GameObject>();
 
+    [Tooltip("Optionnel : un nuage de fumée et un \"pouf !\" là où l'objet tombe et là où il réapparaît.")]
+    [SerializeField] private ParticleSystem fumeePrefab;
+    [SerializeField] private AudioClip sonPouf;
+
     private readonly Dictionary<Transform, Pose> pointsDeSpawn =
         new Dictionary<Transform, Pose>();
 
@@ -45,12 +49,29 @@ public class RespawnZone : MonoBehaviour
         {
             if (pointsDeSpawn.TryGetValue(cible, out Pose spawn))
             {
+                if (cible.TryGetComponent(out PaintReservoir pot) && pot.OnRail)
+                    return; // clipsé sur le pistolet : il ne revient pas, donc pas de pouf
+                Pouf(cible.position);
                 ReplacerObjet(cible, spawn);
+                Pouf(spawn.position);
                 return;
             }
 
             cible = cible.parent;
         }
+    }
+
+    // Comme PresentoirCerfVolant.Pouf : le nuage APPARITION et le son, à cet endroit.
+    private void Pouf(Vector3 position)
+    {
+        if (sonPouf != null)
+            AudioSource.PlayClipAtPoint(sonPouf, position);
+        if (fumeePrefab == null)
+            return;
+        ParticleSystem fumee = Instantiate(fumeePrefab, position, Quaternion.identity);
+        fumee.gameObject.SetActive(true); // au cas où le prefab est enregistré caché
+        fumee.Play(true);
+        Destroy(fumee.gameObject, 2.5f); // l'effet APPARITION dure 2,5 s
     }
 
     private static void ReplacerObjet(Transform cible, Pose spawn)

@@ -3,8 +3,8 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
-// Rend le cutter lançable et conserve l’ancien comportement des crayons dans les scènes de test.
-// Dans GameScene, les crayons utilisent Return et retrouvent leur place sur la table au lâcher.
+// Rend les crayons et le cutter lançables, comme les pots de peinture : lâchés, ils tombent ou volent.
+// Tombés par terre, RespawnZone les fait réapparaître à leur place dans un nuage de fumée.
 // Pour un outil lançable, la physique s’arrête au repos afin que les outils voisins ne se poussent pas.
 public class CrayonsLancables : MonoBehaviour
 {
@@ -24,9 +24,8 @@ public class CrayonsLancables : MonoBehaviour
         SceneManager.sceneLoaded += (scene, mode) =>
         {
             List<GameObject> objets = new List<GameObject>();
-            if (scene.name != "GameScene")
-                foreach (Pen crayon in FindObjectsByType<Pen>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                    objets.Add(crayon.gameObject);
+            foreach (Pen crayon in FindObjectsByType<Pen>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                objets.Add(crayon.gameObject);
             // Le cutter aussi (il ne revient plus à sa place à chaque étape de la découpe),
             // mais seulement s'il est suivi par un respawn (RespawnZone) : tombé par terre, il revient sur la table.
             foreach (TraceurCutter traceur in FindObjectsByType<TraceurCutter>(FindObjectsInactive.Include, FindObjectsSortMode.None))
