@@ -1,7 +1,6 @@
 using UnityEngine;
 
 using System.Collections;
-using UnityEngine.InputSystem;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 // Le livre reçoit les photos de l'appareil et affiche le guide de fabrication quand on le prend en main.
@@ -103,15 +102,16 @@ public class LivrePhotos : MonoBehaviour
         couverture.size = new Vector3(0.36f, 0.022f, 0.25f);
         couverture.center = Vector3.up * 0.011f;
         corps = gameObject.AddComponent<Rigidbody>();
-        corps.isKinematic = true; // tient sur le chevalet (qui n'a pas de collision)
+        // Pas cinématique (sinon XRI le remet cinématique au lâcher et il ne vole pas) :
+        // tout bloqué tant qu'il est sur le chevalet, qui n'a pas de collision.
+        corps.constraints = RigidbodyConstraints.FreezeAll;
         prise = gameObject.AddComponent<XRGrabInteractable>();
-        prise.selectExited.AddListener(_ => StartCoroutine(RetourPresentoir()));
+        prise.selectEntered.AddListener(_ => corps.constraints = RigidbodyConstraints.None);
         prise.useDynamicAttach = true; // garde la pose du livre au moment où la main le saisit
-        prise.throwOnDetach = false;
+        prise.throwOnDetach = true;     // on peut le jeter, comme les bombes
         choix = FindFirstObjectByType<ChoixCerfVolant>(FindObjectsInactive.Include);
         decoupe = FindFirstObjectByType<TransitionDecoupePeinture>(FindObjectsInactive.Include);
         peinture = FindFirstObjectByType<FinPeinture>(FindObjectsInactive.Include);
-        prise.activated.AddListener(_ => TournerPage());
 
         guide = new GameObject("Guide de fabrication");
         guide.transform.SetParent(transform, false);
@@ -170,21 +170,22 @@ public class LivrePhotos : MonoBehaviour
                     tournePage = StartCoroutine(AnimerFeuille(phase));
             }
         }
-
-        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
-            TournerPage();
     }
 
-    // Lâché : il retourne sur son chevalet (XR termine le lâcher en fin d'image, on attend une image).
-    private IEnumerator RetourPresentoir()
+    // Tombé par terre (la zone de réapparition, comme les bombes) : pouf, et il revient sur son chevalet.
+    // RespawnZone ne peut pas le suivre : elle note les places dans Awake, avant que le livre monte sur le chevalet.
+    private void OnTriggerEnter(Collider zone)
     {
-        yield return null;
-        if (prise.isSelected)
-            yield break;
-        corps.isKinematic = true;
+        if (prise == null || prise.isSelected || !zone.TryGetComponent(out RespawnZone _))
+            return;
+        Pouf(transform.position);
+        corps.linearVelocity = Vector3.zero;
+        corps.angularVelocity = Vector3.zero;
+        corps.constraints = RigidbodyConstraints.FreezeAll;
         transform.SetPositionAndRotation(poseTable.position, poseTable.rotation);
         corps.position = poseTable.position;
         corps.rotation = poseTable.rotation;
+        Pouf(poseTable.position);
     }
 
     private void AfficherGuide()
@@ -205,15 +206,6 @@ public class LivrePhotos : MonoBehaviour
             if (photo != null)
                 photo.SetActive(false);
         }
-    }
-
-    private void TournerPage()
-    {
-        // La gâchette XR et le clic du simulateur partagent le même verrou pendant le feuilletage.
-        if (prise == null || !prise.isSelected || tournePage != null || pagesGuide.Length < 2)
-            return;
-
-        tournePage = StartCoroutine(AnimerFeuille((pageActuelle + 1) % pagesGuide.Length));
     }
 
     private IEnumerator AnimerFeuille(int destination)
