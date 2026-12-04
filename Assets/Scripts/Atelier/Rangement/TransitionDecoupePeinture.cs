@@ -15,6 +15,7 @@ public class TransitionDecoupePeinture : MonoBehaviour
     [SerializeField] private ParticleSystem fumeePrefab;
     [SerializeField, Min(0f)] private float delaiBascule = 0.2f;
     [SerializeField, Min(0.1f)] private float dureeFumee = 1.2f;
+    [SerializeField, Min(0f)] private float attenteBombes = 1f; // les bombes apparaissent 1 s plus tard
 
     private bool transitionLancee;
     public bool BombesDisponibles { get; private set; }
@@ -80,6 +81,8 @@ public class TransitionDecoupePeinture : MonoBehaviour
             templateChoice.Show(piece);
             yield return new WaitUntil(() => templateChoice.HasChosen);
         }
+
+        yield return new WaitForSeconds(attenteBombes);
 
         // Un nuage à l'emplacement de chaque bombe.
         foreach (GameObject bombe in bombes)
