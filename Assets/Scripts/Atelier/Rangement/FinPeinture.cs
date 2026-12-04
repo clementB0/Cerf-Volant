@@ -57,8 +57,12 @@ public class FinPeinture : MonoBehaviour
             boutonMontage.gameObject.SetActive(true);
             yield return new WaitUntil(() => !DessinEnCours);
             boutonMontage.selectEntered.RemoveListener(ValiderDessin);
-            boutonMontage.gameObject.SetActive(false);
+            // Le dernier appui est visible pendant le rangement. On ferme la prise XR
+            // tout de suite pour éviter qu’un nouvel appui fasse sonner la clochette.
+            boutonMontage.enabled = false;
             yield return RetirerOutils(crayons);
+            boutonMontage.gameObject.SetActive(false);
+            boutonMontage.enabled = true;
         }
 
         suite?.Invoke();

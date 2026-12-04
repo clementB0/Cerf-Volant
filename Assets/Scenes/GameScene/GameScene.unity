@@ -53867,7 +53867,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TemplateChoice
   interactionManager: {fileID: 756192407}
   guideShader: {fileID: 4800000, guid: e0af2eb3e894464cb719f2b68ac706c0, type: 3}
-  labelFont: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  labelFont: {fileID: 11400000, guid: 0d9fb8e267cfbd64cbe5ecc985494d12, type: 2}
   selectionSound: {fileID: 8300000, guid: 833d037b61397c042ab31e590f52d1e4, type: 3}
   spacing: 0.24
   previewSize: 0.19
@@ -127551,11 +127551,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9219498191768263966, guid: 2133276ebb384b84a830c5b17218972e, type: 3}
       propertyPath: m_Name
-      value: Bouton rouge - Passer au montage
+      value: Sonnette - Valider la phase
       objectReference: {fileID: 0}
     - target: {fileID: 9219498191768263966, guid: 2133276ebb384b84a830c5b17218972e, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -1,17 +1,18 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// FONCTIONNALITÉ : quand on appuie sur Y pour recommencer, on ferme les yeux (deux paupières noires),
+// FONCTIONNALITÉ : quand on maintient ensemble Y et la gâchette index gauche, on ferme les yeux (deux paupières noires),
 // la scène se recharge pendant qu'ils sont fermés, puis on se réveille : les yeux s'entrouvrent,
 // se referment (on cligne un peu)... puis s'ouvrent complètement.
 // Remplace la fumée de rechargement (ReloadGame est désactivé dans la scène). Rien ne se passe au lancement du jeu.
 public class OuvertureYeux : MonoBehaviour
 {
-    [SerializeField] private InputActionReference boutonY;   // le bouton qui relance la partie
+    [SerializeField] private InputActionReference boutonY;   // définit le bouton Y et la main qui le porte
     [SerializeField] private float dureeFermeture = 0.4f;    // le temps pour fermer les yeux avant le rechargement
 
     // L'ouverture des yeux après le rechargement : 0 = fermés, 1 = grands ouverts. Le temps est en secondes.
@@ -24,27 +25,45 @@ public class OuvertureYeux : MonoBehaviour
         new Keyframe(2.1f, 0.1f),   // ... on cligne encore
         new Keyframe(3.2f, 1f));    // puis grands ouverts
 
-    private static bool enCours;    // un rechargement est déjà lancé : on ignore les autres appuis sur Y
+    private static bool enCours;    // un rechargement est déjà lancé : on ignore les autres demandes de reset
 
     private RectTransform paupiereHaut;
     private RectTransform paupiereBas;
     private bool estLEffet;         // vrai seulement pour la copie qui survit au rechargement
+    private bool combinaisonTenue;
 
     private void OnEnable()
     {
-        if (boutonY == null)
-            return;
-        boutonY.action.performed += AppuiY;
-        boutonY.action.Enable();
+        boutonY?.action?.Enable();
     }
 
-    private void OnDisable()
+    private void Update()
     {
-        if (boutonY != null)
-            boutonY.action.performed -= AppuiY;
+        if (boutonY?.action == null)
+            return;
+
+        bool appui = CombinaisonPressee();
+        if (appui && !combinaisonTenue)
+            RelancerPartie();
+        combinaisonTenue = appui;
     }
 
-    private void AppuiY(InputAction.CallbackContext contexte)
+    // On lit les deux boutons de la même manette. L’ordre des appuis est libre,
+    // mais relâcher au moins l’un des deux est nécessaire pour retenter un reset.
+    private bool CombinaisonPressee()
+    {
+        foreach (var controle in boutonY.action.controls)
+        {
+            if (controle is not ButtonControl y || !y.isPressed)
+                continue;
+            var gachette = InputControlPath.TryFindControl<ButtonControl>(y.device, "*/{TriggerButton}");
+            if (gachette != null && gachette.isPressed)
+                return true;
+        }
+        return false;
+    }
+
+    private void RelancerPartie()
     {
         if (enCours)
             return;
