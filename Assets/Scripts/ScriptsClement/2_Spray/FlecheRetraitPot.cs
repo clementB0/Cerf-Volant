@@ -72,7 +72,13 @@ public class FlecheRetraitPot : MonoBehaviour
         return trait;
     }
 
-    private void Update()
+    // Placée juste avant l'affichage (après le suivi des manettes et le LateUpdate du ReservoirSocket) :
+    // sinon elle montre la place du pot à l'image d'avant et se décolle quand on bouge le pistolet.
+    private void OnEnable() => Application.onBeforeRender += Placer;
+    private void OnDisable() => Application.onBeforeRender -= Placer;
+
+    [BeforeRenderOrder(int.MaxValue)]
+    private void Placer()
     {
         PaintReservoir clipse = socket.LockedReservoir;
         if (clipse != pot)

@@ -25,11 +25,12 @@ public class CutCoupon : MonoBehaviour
         Vector2 start = corners[0];
         Vector2 end = corners[1];
         acrossCut = Vector2.Perpendicular((end - start).normalized);
-        upperMesh = BuildPiece(upperPiece, start, end, new Vector2(start.x, end.y));
-        lowerMesh = BuildPiece(lowerPiece, start, new Vector2(end.x, start.y), end);
+        upperMesh = BuildPiece(upperPiece, start, end, new Vector2(start.x, end.y), start, end);
+        lowerMesh = BuildPiece(lowerPiece, start, new Vector2(end.x, start.y), end, start, end);
     }
 
-    private static Mesh BuildPiece(MeshFilter piece, Vector2 a, Vector2 b, Vector2 c)
+    // min/max : les coins du coupon entier, pour que l'image du bouton couvre les deux morceaux d'un seul tenant.
+    private static Mesh BuildPiece(MeshFilter piece, Vector2 a, Vector2 b, Vector2 c, Vector2 min, Vector2 max)
     {
         const float thickness = 0.009f;
         Vector2 center = (a + b + c) / 3f;
@@ -42,6 +43,11 @@ public class CutCoupon : MonoBehaviour
         var mesh = new Mesh { name = piece.name };
         mesh.vertices = new[] { frontA, frontB, frontC, frontA + depth, frontB + depth, frontC + depth };
         mesh.triangles = new[] { 0, 2, 1, 3, 4, 5, 0, 1, 4, 0, 4, 3, 1, 2, 5, 1, 5, 4, 2, 0, 3, 2, 3, 5 };
+        Rect coupon = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        Vector2 uvA = Rect.PointToNormalized(coupon, a);
+        Vector2 uvB = Rect.PointToNormalized(coupon, b);
+        Vector2 uvC = Rect.PointToNormalized(coupon, c);
+        mesh.uv = new[] { uvA, uvB, uvC, uvA, uvB, uvC };
         mesh.RecalculateNormals();
         mesh.RecalculateBounds();
         piece.sharedMesh = mesh;
