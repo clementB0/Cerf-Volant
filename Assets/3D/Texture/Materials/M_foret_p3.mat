@@ -46,7 +46,7 @@ Material:
     m_Floats:
     - _AlphaClip: 1
     - _AlphaToMask: 1
-    - _Alpha_treshold: 0.8
+    - _Alpha_treshold: 0.9
     - _Blend: 0
     - _CastShadows: 1
     - _Cull: 2
