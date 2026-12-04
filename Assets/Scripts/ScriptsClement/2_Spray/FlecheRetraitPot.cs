@@ -1,24 +1,31 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
-// FONCTIONNALITÉ : un pot est clipsé sur le pistolet depuis 3 secondes : une petite flèche apparaît en bas du pot,
-// pointée vers le bas, et fait de petits allers-retours : "tire-le vers le bas pour l'enlever".
-// "En bas" = vers le sol, quelle que soit la façon dont on tient le pistolet (elle suit le bas du pot à chaque image).
-// Elle disparaît dès que le pot est retiré.
+// FONCTIONNALITÉ : un pot est clipsé sur le pistolet et on approche la main pour le reprendre (on le survole) :
+// une flèche jaune apparaît sous le pot, pointée à l'opposé du pot, et fait de petits allers-retours :
+// "tire-le par là pour l'enlever".
+// Elle est collée au fond du pot : si on penche ou retourne le pistolet, elle tourne avec lui.
+// Elle disparaît dès que la main s'éloigne ou que le pot est retiré.
 // Rien à poser dans la scène : au chargement, ce script se met tout seul sur chaque pistolet (ReservoirSocket).
 [RequireComponent(typeof(ReservoirSocket))]
 public class FlecheRetraitPot : MonoBehaviour
 {
-    private const float attente = 3f;       // elle apparaît 3 secondes après le clipsage
     private const float longueur = 0.05f;   // la flèche fait 5 cm
+    private const float aile = 0.02f;       // chaque branche de la pointe : 2 cm sur le côté et 2 cm vers le haut
     private const float ecart = 0.025f;     // à 2,5 cm sous le bas du pot
     private const float amplitude = 0.015f; // elle va et vient de 1,5 cm
     private const float epaisseur = 0.006f;
+    private static readonly Color couleur = new Color(1f, 0.85f, 0.2f); // jaune vif, comme les textes d'indication
 
     private ReservoirSocket socket;
-    private LineRenderer fleche;
+    private XRGrabInteractable pistolet;
+    private GameObject fleche;       // contient les deux traits : la tige et la pointe
+    private LineRenderer tige;
+    private LineRenderer pointe;
     private PaintReservoir pot;      // le pot clipsé (vide s'il n'y en a pas)
-    private float depuis;            // depuis quand il est clipsé
+    private bool relache;            // vrai une fois que la main qui a clipsé le pot l'a lâché
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Brancher()
@@ -35,24 +42,34 @@ public class FlecheRetraitPot : MonoBehaviour
     private void Awake()
     {
         socket = GetComponent<ReservoirSocket>();
+        pistolet = GetComponent<XRGrabInteractable>();
         if (socket.InsertionPoint == null)
         {
             enabled = false;
             return;
         }
 
-        // Une flèche droite : un trait dont le bout s'élargit puis se referme en pointe (comme FlechesClipsagePot).
-        fleche = new GameObject("Fleche retrait pot").AddComponent<LineRenderer>();
+        // La flèche : un trait droit (la tige) et un trait en "V" au bout (la pointe).
+        fleche = new GameObject("Fleche retrait pot");
         fleche.transform.SetParent(transform, false);
-        fleche.useWorldSpace = true; // placée dans le monde : toujours vers le sol
-        fleche.sharedMaterial = new Material(Shader.Find("Sprites/Default"));
-        fleche.startColor = fleche.endColor = Color.white;
-        fleche.widthMultiplier = epaisseur;
-        fleche.widthCurve = new AnimationCurve(
-            new Keyframe(0f, 1f), new Keyframe(0.6f, 1f), new Keyframe(0.605f, 3.5f), new Keyframe(1f, 0f));
-        fleche.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        fleche.positionCount = 2;
-        fleche.gameObject.SetActive(false);
+        Material matiere = new Material(Shader.Find("Sprites/Default"));
+        tige = CreerTrait(matiere, 2);
+        pointe = CreerTrait(matiere, 3);
+        fleche.SetActive(false);
+    }
+
+    private LineRenderer CreerTrait(Material matiere, int points)
+    {
+        LineRenderer trait = new GameObject("Trait").AddComponent<LineRenderer>();
+        trait.transform.SetParent(fleche.transform, false);
+        trait.useWorldSpace = true; // ses points sont recalculés à chaque image à partir du pot
+        trait.sharedMaterial = matiere;
+        trait.startColor = trait.endColor = couleur;
+        trait.widthMultiplier = epaisseur;
+        trait.numCornerVertices = 3; // le coin du "V" reste bien plein
+        trait.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        trait.positionCount = points;
+        return trait;
     }
 
     private void Update()
@@ -60,34 +77,52 @@ public class FlecheRetraitPot : MonoBehaviour
         PaintReservoir clipse = socket.LockedReservoir;
         if (clipse != pot)
         {
-            pot = clipse;           // un nouveau pot clipsé (ou plus de pot) : on recompte les 3 secondes
-            depuis = Time.time;
+            pot = clipse;
+            relache = false; // un pot vient d'être clipsé : la main le tient encore, ce n'est pas le moment de dire "tire"
         }
+        if (pot != null && !pot.Grab.isSelected)
+            relache = true;
 
-        bool afficher = pot != null && Time.time - depuis >= attente;
-        fleche.gameObject.SetActive(afficher);
+        // On la montre quand une main revient sur le pot, et tant qu'elle le tient pour le tirer.
+        // La boîte de collision du pot (elle a la taille du pot) : elle sert à trouver son fond.
+        BoxCollider boite = pot != null ? pot.GetComponent<BoxCollider>() : null;
+        bool afficher = boite != null && relache && (pot.Grab.isSelected || MainLibreDessus());
+        fleche.SetActive(afficher);
         if (!afficher)
             return;
 
-        // Le bas du pot (son point le plus bas, au milieu de sa largeur), à chaque image : il bouge avec le pistolet.
-        Renderer[] rendus = pot.GetComponentsInChildren<Renderer>();
-        if (rendus.Length == 0)
-            return;
-        Bounds boite = rendus[0].bounds;
-        foreach (Renderer rendu in rendus)
-            boite.Encapsulate(rendu.bounds);
-        Vector3 bas = new Vector3(boite.center.x, boite.min.y, boite.center.z);
+        // Le fond du pot et la direction "vers son fond", calculés dans le repère du pot à chaque image :
+        // la flèche reste collée sous le pot même si on penche ou retourne le pistolet.
+        Vector3 bas = pot.transform.TransformPoint(boite.center + Vector3.down * boite.size.y / 2f);
+        Vector3 versLeBas = -pot.transform.up;
 
-        // Elle va vers le bas puis revient, deux fois par seconde : le geste à faire.
+        // Elle s'éloigne du fond puis revient, deux fois par seconde : le geste à faire.
         float va = Mathf.Abs(Mathf.Sin(Time.time * Mathf.PI * 2f)) * amplitude;
-        Vector3 depart = bas + Vector3.down * (ecart + va);
-        fleche.SetPosition(0, depart);
-        fleche.SetPosition(1, depart + Vector3.down * longueur);
+        Vector3 depart = bas + versLeBas * (ecart + va);
+        Vector3 bout = depart + versLeBas * longueur;
+        tige.SetPosition(0, depart);
+        tige.SetPosition(1, bout);
+
+        // Les deux branches de la pointe partent sur les côtés "vus par le joueur" : la flèche est toujours de face.
+        Transform tete = Camera.main != null ? Camera.main.transform : transform;
+        Vector3 cote = Vector3.Cross(versLeBas, tete.position - bout).normalized * aile;
+        pointe.SetPosition(0, bout - versLeBas * aile + cote);
+        pointe.SetPosition(1, bout);
+        pointe.SetPosition(2, bout - versLeBas * aile - cote);
+    }
+
+    // Une main survole-t-elle le pot ? La main qui tient le pistolet ne compte pas : elle est toujours tout près du pot.
+    private bool MainLibreDessus()
+    {
+        foreach (IXRHoverInteractor main in pot.Grab.interactorsHovering)
+            if (!(main is IXRSelectInteractor prise && prise.IsSelecting(pistolet)))
+                return true;
+        return false;
     }
 
     private void OnDestroy()
     {
         if (fleche != null)
-            Destroy(fleche.gameObject);
+            Destroy(fleche);
     }
 }

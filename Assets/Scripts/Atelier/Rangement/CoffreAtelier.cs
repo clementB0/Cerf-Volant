@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
-// Reçoit les outils des phases terminées et joue leur trajet vers l’ouverture du coffre.
+// Reçoit les outils des phases terminées et les cache dans le coffre (sans animation).
 // Les objets de décor et les outils encore utiles à la phase suivante restent sur la table.
 [DisallowMultipleComponent]
 public sealed class CoffreAtelier : MonoBehaviour
@@ -70,63 +70,11 @@ public sealed class CoffreAtelier : MonoBehaviour
 
     private IEnumerator AnimerRangement(List<Transform> outils)
     {
-        // XR termine le lâcher en fin d’image. On fixe ensuite les corps pour éviter qu’un
-        // lâcher hérité (par exemple celui du cutter) ne rétablisse la physique pendant le trajet.
+        // XR termine le lâcher en fin d’image : on attend une image avant de cacher les outils.
         yield return null;
 
-        var departs = new Vector3[outils.Count];
-        var echelles = new Vector3[outils.Count];
-        for (int i = 0; i < outils.Count; i++)
-        {
-            Transform outil = outils[i];
-            var corps = outil.GetComponent<Rigidbody>();
-            corps.isKinematic = true;
-            corps.useGravity = false;
-            corps.detectCollisions = false;
-            corps.interpolation = RigidbodyInterpolation.None;
-            departs[i] = outil.localPosition;
-            echelles[i] = outil.localScale;
-        }
-
-        const float duree = 0.6f;
-        const float intervalle = 0.035f;
-        float debut = Time.time;
-        bool enCours;
-        do
-        {
-            enCours = false;
-            for (int i = 0; i < outils.Count; i++)
-            {
-                Transform outil = outils[i];
-                if (!outil.gameObject.activeSelf)
-                    continue;
-
-                float t = Mathf.Clamp01((Time.time - debut - i * intervalle) / duree);
-                // Deux courbes simples font d’abord passer l’outil au-dessus du rebord,
-                // puis le font descendre dans le coffre, même si on le lâche près du sol.
-                Vector3 ouverture = Vector3.up * 0.35f;
-                if (t < 0.74f)
-                {
-                    float approche = t / 0.74f;
-                    outil.localPosition = Vector3.Lerp(departs[i], ouverture, approche) +
-                        Vector3.up * (Mathf.Sin(Mathf.PI * approche) * 0.18f);
-                }
-                else
-                {
-                    float descente = (t - 0.74f) / 0.26f;
-                    outil.localPosition = Vector3.Lerp(ouverture, Vector3.zero, descente);
-                    outil.localScale = Vector3.Lerp(echelles[i], echelles[i] * 0.15f, descente);
-                }
-
-                if (t >= 1f)
-                    outil.gameObject.SetActive(false);
-                else
-                    enCours = true;
-            }
-
-            if (enCours)
-                yield return null;
-        }
-        while (enCours);
+        // Pas de trajet vers le coffre (retiré à la demande de Clément le 04/12) : les outils disparaissent tout de suite.
+        foreach (Transform outil in outils)
+            outil.gameObject.SetActive(false);
     }
 }
