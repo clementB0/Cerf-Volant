@@ -16,6 +16,10 @@ public class Coccinelle : MonoBehaviour
     [SerializeField] private LayerMask obstacles = ~0;
     [SerializeField] private Collider plateau;
 
+    [Header("Animation de marche")]
+    [Tooltip("Pivots orientés comme le corps, par paire gauche puis droite, de l’avant vers l’arrière.")]
+    [SerializeField] private Transform[] pattes = System.Array.Empty<Transform>();
+
     [Header("Interactions")]
     [SerializeField] private ModeInteraction mode = ModeInteraction.SuivreAtelier;
     [SerializeField] private TransitionDecoupePeinture debutPeinture;
@@ -54,6 +58,9 @@ public class Coccinelle : MonoBehaviour
     private Color[] pixelsColores;
     private Color? derniereCouleur;
     private MaterialPropertyBlock proprietes;
+    private bool avance;
+    private float cyclePas;
+    private float amplitudePas;
 
     private bool EnRebond => Time.time - debutRebond < dureeRebond;
     private ModeInteraction ModeActuel
@@ -92,6 +99,10 @@ public class Coccinelle : MonoBehaviour
     {
         Actives.Remove(this);
         debutRebond = float.NegativeInfinity;
+        avance = false;
+        amplitudePas = 0f;
+        cyclePas = 0f;
+        PoserPattes();
         if (suiviMain != null)
             System.Array.Clear(suiviMain, 0, suiviMain.Length);
         if (visuel != null)
@@ -109,6 +120,7 @@ public class Coccinelle : MonoBehaviour
 
     private void FixedUpdate()
     {
+        avance = false;
         if (EnRebond || vitesse <= 0f)
             return;
 
@@ -131,6 +143,10 @@ public class Coccinelle : MonoBehaviour
                 continue;
 
             direction = candidate;
+            avance = true;
+            // Un cycle correspond à quatre centimètres parcourus. Si aucun passage
+            // n’est libre, le cycle s’arrête avec le déplacement.
+            cyclePas = Mathf.Repeat(cyclePas + pas * (2f * Mathf.PI / 0.04f), 2f * Mathf.PI);
             deplacement.MovePosition(arrivee);
             deplacement.MoveRotation(Quaternion.RotateTowards(deplacement.rotation,
                 Quaternion.LookRotation(direction), 540f * Time.fixedDeltaTime));
@@ -270,6 +286,9 @@ public class Coccinelle : MonoBehaviour
             suiviMain[i] = true;
         }
 
+        amplitudePas = Mathf.MoveTowards(amplitudePas, avance && !EnRebond ? 1f : 0f, Time.deltaTime * 14f);
+        PoserPattes();
+
         if (visuel == null)
             return;
 
@@ -280,6 +299,24 @@ public class Coccinelle : MonoBehaviour
         visuel.localScale = Vector3.Scale(echelleVisuelle, new Vector3(largeur, hauteur, largeur));
         visuel.localRotation = rotationVisuelle * Quaternion.Euler(0f, 0f,
             Mathf.Sin(temps * Mathf.PI * 7f) * Mathf.Sin(temps * Mathf.PI) * 13f);
+    }
+
+    // Trois pattes soutiennent le corps pendant que les trois autres avancent.
+    // Les pivots ont une pose de repos sans rotation, définie dans le prefab.
+    private void PoserPattes()
+    {
+        for (int i = 0; i < pattes.Length; i++)
+        {
+            if (pattes[i] == null)
+                continue;
+            int cote = i % 2;
+            float miroir = cote == 0 ? -1f : 1f;
+            float phase = cyclePas + ((i / 2 + cote) % 2) * Mathf.PI;
+            float balancement = Mathf.Sin(phase) * 24f;
+            float levee = Mathf.Max(0f, Mathf.Cos(phase)) * 14f;
+            pattes[i].localRotation = Quaternion.Euler(0f,
+                balancement * amplitudePas * miroir, levee * amplitudePas * miroir);
+        }
     }
 
     [ContextMenu("Tester le rebond en mode Play")]

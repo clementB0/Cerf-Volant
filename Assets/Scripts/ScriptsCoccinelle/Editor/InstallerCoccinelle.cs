@@ -86,46 +86,10 @@ public static class InstallerCoccinelle
         if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             return;
 
-        var cheminModele = "Assets/3D/ASSETS/SM_lady_bug.fbx";
-        var modele = AssetDatabase.LoadAssetAtPath<GameObject>(cheminModele);
-        var materiau = AssetDatabase.LoadAssetAtPath<Material>("Assets/3D/Texture/Materials/M_ladybug.mat");
-        Exiger(modele != null && materiau != null, "Modèle ou matériau introuvable.");
-        var texture = materiau.GetTexture("_BaseColor") as Texture2D;
-        Exiger(texture != null && texture.isReadable && materiau.GetTexture("_Roughness") != null,
-            "Les deux textures doivent être attribuées et la couleur de base lisible.");
-
-        // Le prefab conserve le lien au FBX. Le pivot intermédiaire déforme tout le modèle à partir des pattes.
-        var racine = new GameObject("Coccinelle");
-        var visuel = new GameObject("Visuel").transform;
-        visuel.SetParent(racine.transform, false);
-        var insecte = (GameObject)PrefabUtility.InstantiatePrefab(modele, visuel);
-        insecte.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
-        var renderers = insecte.GetComponentsInChildren<MeshRenderer>();
-        Exiger(renderers.Length == 1, "Le modèle devrait n’avoir qu’un renderer.");
-        var rendu = renderers.Single();
-        rendu.sharedMaterial = materiau;
-        Bounds brut = rendu.bounds;
-        float echelle = 0.09f / Mathf.Max(brut.size.x, brut.size.z);
-        insecte.transform.localScale *= echelle;
-        Bounds dimensions = rendu.bounds;
-        insecte.transform.localPosition -= new Vector3(dimensions.center.x, dimensions.min.y, dimensions.center.z);
-        dimensions = rendu.bounds;
-        Exiger(dimensions.size.y < 0.075f, "L’orientation du modèle doit lui permettre de rester à plat.");
-
-        var corps = racine.AddComponent<BoxCollider>();
-        corps.center = dimensions.center;
-        corps.size = dimensions.size;
-        var rb = racine.AddComponent<Rigidbody>();
-        rb.isKinematic = true;
-        rb.useGravity = false;
-        var comportement = racine.AddComponent<Coccinelle>();
-        var prefabProps = new SerializedObject(comportement);
-        prefabProps.FindProperty("visuel").objectReferenceValue = visuel;
-        prefabProps.FindProperty("carapace").objectReferenceValue = rendu;
-        prefabProps.ApplyModifiedPropertiesWithoutUndo();
-        var prefab = PrefabUtility.SaveAsPrefabAsset(racine, Prefab);
-        UnityEngine.Object.DestroyImmediate(racine);
-        Exiger(prefab != null, "Échec de l’enregistrement du prefab.");
+        // Le prefab contient les six articulations et leur maillage. Installer le
+        // modèle FBX brut ici supprimerait la marche animée lors d’une réinstallation.
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Prefab);
+        Exiger(prefab != null, "Prefab de la coccinelle introuvable.");
 
         var scene = EditorSceneManager.OpenScene(Scene);
         var table = GameObject.Find("Table");
@@ -194,13 +158,15 @@ public static class InstallerCoccinelle
         script.RecevoirCrayon(Color.green);
         Exiger(texturePeinte.GetPixels().Any(pixel => pixel.g > pixel.r + 0.1f),
             "Le crayon vert doit changer la couleur déposée par le spray.");
-        instance.GetComponentInChildren<Renderer>().SetPropertyBlock(null);
+        // Réinitialise le maillage qui a effectivement reçu la peinture pendant le test.
+        var carapace = (Renderer)props.FindProperty("carapace").objectReferenceValue;
+        carapace.SetPropertyBlock(null);
         UnityEngine.Object.DestroyImmediate(texturePeinte);
         champTexture.SetValue(script, null);
         props.FindProperty("mode").enumValueIndex = (int)Coccinelle.ModeInteraction.SuivreAtelier;
         props.ApplyModifiedPropertiesWithoutUndo();
         PrefabUtility.RecordPrefabInstancePropertyModifications(script);
-        Debug.Log($"Coccinelle vérifiée : taille {dimensions.size}, position {position}, phases, obstacle et couleurs.");
+        Debug.Log($"Coccinelle vérifiée : taille {instance.GetComponent<BoxCollider>().size}, position {position}, phases, obstacle et couleurs.");
 
         Exiger(EditorSceneManager.SaveScene(scene), "Échec de l’enregistrement de GameScene.");
         Selection.activeGameObject = instance;

@@ -158,9 +158,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 8380260702742922875}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
+  m_Script: {fileID: 11500000, guid: d22ad07a93f749709c489c3ad3a12271, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable
+  m_EditorClassIdentifier: Assembly-CSharp::PriseCutter
   m_InteractionManager: {fileID: 0}
   m_Colliders:
   - {fileID: 1214723630410893130}

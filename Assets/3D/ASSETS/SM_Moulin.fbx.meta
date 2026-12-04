@@ -3,7 +3,22 @@ guid: 9faf3b6c1e8bb8e428e6fbaf717ced6b
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bois
+    second: {fileID: 2100000, guid: abcf5033361c3cc4180bf76b08dd0ff1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Pierre
+    second: {fileID: 2100000, guid: 8d6d9124fe7aa4a4eb9cba6d83c66c1d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vitres
+    second: {fileID: 2100000, guid: 12ea24bd655943d4f87639d9ea256570, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
