@@ -9,7 +9,7 @@ public class FlechesClipsagePot : MonoBehaviour
     [SerializeField] private float rayon = 0.06f;          // rayon du cercle des flèches autour du pot
     [SerializeField] private float hauteur = 0f;           // décalage le long de l'axe du pot
     [SerializeField] private float epaisseur = 0.006f;     // épaisseur du trait des flèches
-    [SerializeField] private Color couleur = Color.white;
+    [SerializeField] private Color couleur = new Color(1f, 0.85f, 0.2f); // jaune vif, comme les autres indications
     [SerializeField] private float balancement = 25f;      // de combien de degrés les flèches tournent d'un côté et de l'autre
     [SerializeField] private float vitesse = 4f;           // vitesse du balancement
 

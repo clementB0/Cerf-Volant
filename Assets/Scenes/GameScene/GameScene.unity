@@ -53913,7 +53913,7 @@ MonoBehaviour:
   rayon: 0.06
   hauteur: 0
   epaisseur: 0.006
-  couleur: {r: 1, g: 1, b: 1, a: 1}
+  couleur: {r: 1, g: 0.85, b: 0.2, a: 1}
   balancement: 25
   vitesse: 4
 --- !u!114 &900001501

@@ -1021,7 +1021,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AideFigures
   couleur: {r: 1, g: 0.85, b: 0.2, a: 1}
-  distance: 0.7
+  distance: 0.5
   dureeMax: 20
   police: {fileID: 11400000, guid: 0d9fb8e267cfbd64cbe5ecc985494d12, type: 2}
 --- !u!1 &900000021

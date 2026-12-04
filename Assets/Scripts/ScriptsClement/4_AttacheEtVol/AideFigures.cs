@@ -10,7 +10,7 @@ using UnityEngine;
 public class AideFigures : MonoBehaviour
 {
     [SerializeField] private Color couleur = new Color(1f, 0.85f, 0.2f); // jaune vif, comme les autres indications
-    [SerializeField] private float distance = 0.7f;                      // à 70 cm devant les yeux
+    [SerializeField] private float distance = 0.5f;                      // à 50 cm devant les yeux, comme "Vite !"
     [SerializeField] private TMP_FontAsset police;                       // la police (North Kids SDF) ; vide = la police par défaut
 
     private const string Commandes = "Appuie sur B :\nune figure !\n<size=70%>B + joystick : d'autres figures</size>";
@@ -51,15 +51,15 @@ public class AideFigures : MonoBehaviour
             texte.text = message;
     }
 
-    // Accroché à la tête, un peu sous le regard (pour ne pas cacher le cerf-volant).
+    // Accroché à la tête, placé comme "Vite !" (MessageRelance) : bien dans le champ de vision.
     private void Creer(Transform tete)
     {
         texte = new GameObject("AideFigures").AddComponent<TextMeshPro>();
         texte.gameObject.layer = 5; // calque "UI" : l'appareil photo ne le filme pas
         texte.transform.SetParent(tete, false);
-        texte.transform.localPosition = new Vector3(0f, -0.2f, distance);
-        texte.rectTransform.sizeDelta = new Vector2(0.5f, 0.32f);
-        texte.fontSize = 0.4f; // environ 4 cm de haut
+        texte.transform.localPosition = new Vector3(0f, -0.05f, distance);
+        texte.rectTransform.sizeDelta = new Vector2(0.45f, 0.25f);
+        texte.fontSize = 0.35f; // environ 3,5 cm de haut, à 50 cm des yeux
         if (police != null)
             texte.font = police;
         texte.fontStyle = FontStyles.Bold;
