@@ -18,6 +18,7 @@ public class LivrePhotos : MonoBehaviour
     [SerializeField] private float echelle = 0.7f;          // le livre est réduit pour tenir sur le petit chevalet
     [SerializeField] private float inclinaison = 15f;       // penché vers l'arrière, comme la toile du cerf-volant
     [SerializeField] private float hauteurRebord = 0.05f;   // le rebord qui porte le livre, au-dessus de la table
+    [SerializeField] private float distanceAimant = 0.2f;   // lâché à moins de 20 cm de sa place, il se remet sur le chevalet
 
     private const float LargeurPage = 0.162f;
     private const float HauteurPage = 0.229f;
@@ -107,6 +108,7 @@ public class LivrePhotos : MonoBehaviour
         corps.constraints = RigidbodyConstraints.FreezeAll;
         prise = gameObject.AddComponent<XRGrabInteractable>();
         prise.selectEntered.AddListener(_ => corps.constraints = RigidbodyConstraints.None);
+        prise.selectExited.AddListener(_ => StartCoroutine(PoserPresDuChevalet()));
         prise.useDynamicAttach = true; // garde la pose du livre au moment où la main le saisit
         prise.throwOnDetach = true;     // on peut le jeter, comme les bombes
         choix = FindFirstObjectByType<ChoixCerfVolant>(FindObjectsInactive.Include);
@@ -170,6 +172,21 @@ public class LivrePhotos : MonoBehaviour
                     tournePage = StartCoroutine(AnimerFeuille(phase));
             }
         }
+    }
+
+    // Lâché près du chevalet : il se remet dessus. Ailleurs, il tombe et reste où on l'a posé.
+    // XR termine le lâcher en fin d'image : on attend une image.
+    private IEnumerator PoserPresDuChevalet()
+    {
+        yield return null;
+        if (prise.isSelected || Vector3.Distance(transform.position, poseTable.position) > distanceAimant)
+            yield break;
+        corps.linearVelocity = Vector3.zero;
+        corps.angularVelocity = Vector3.zero;
+        corps.constraints = RigidbodyConstraints.FreezeAll;
+        transform.SetPositionAndRotation(poseTable.position, poseTable.rotation);
+        corps.position = poseTable.position;
+        corps.rotation = poseTable.rotation;
     }
 
     // Tombé par terre (la zone de réapparition, comme les bombes) : pouf, et il revient sur son chevalet.

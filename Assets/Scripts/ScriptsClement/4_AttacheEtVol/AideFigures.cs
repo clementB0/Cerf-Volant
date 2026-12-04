@@ -21,6 +21,14 @@ public class AideFigures : MonoBehaviour
     private ObstaclesOiseaux oiseaux;
     private TextMeshPro texte;
     private bool oiseauxAttrapes; // vrai après le premier cercle complet : plus d'aide
+    private const float dureeOiseaux = 3.5f; // "Attrape les oiseaux !" s'efface tout seul au bout de 3,5 s
+    private float tempsOiseaux;
+    private Transform toucheB;              // la touche B du modèle de manette droite
+    private Renderer rendusToucheB;
+    private MaterialPropertyBlock toucheJaune;
+    private Transform flecheB;              // la petite flèche qui la pointe
+    private bool toucheBMontree;
+    private bool toucheBCherchee;
 
     private void Start()
     {
@@ -33,9 +41,11 @@ public class AideFigures : MonoBehaviour
 
     private void Update()
     {
-        // Après la 1re figure : les oiseaux (s'il y en a sur ce cerf-volant), puis plus rien.
+        // Après la 1re figure : les oiseaux (s'il y en a sur ce cerf-volant) pendant 3,5 s de vol, puis plus rien.
+        if (figures.FiguresFaites > 0 && vol.EnVol && !vol.Tombe)
+            tempsOiseaux += Time.deltaTime;
         string message = figures.FiguresFaites == 0 ? Commandes
-                       : oiseaux != null && !oiseauxAttrapes ? Oiseaux
+                       : oiseaux != null && !oiseauxAttrapes && tempsOiseaux < dureeOiseaux ? Oiseaux
                        : null;
 
         // Pendant le vol, pas pendant une chute ni quand "Vite !" est affiché.
@@ -49,6 +59,67 @@ public class AideFigures : MonoBehaviour
         texte.gameObject.SetActive(montrer);
         if (montrer)
             texte.text = message;
+        MontrerToucheB(montrer && message == Commandes);
+    }
+
+    // Pendant "Appuie sur B" : la touche B de la manette droite devient jaune, une petite flèche la pointe.
+    private void MontrerToucheB(bool montrer)
+    {
+        if (montrer && !toucheBCherchee)
+        {
+            toucheBCherchee = true; // une seule recherche
+            CreerFlecheB();
+        }
+        if (flecheB == null || toucheBMontree == montrer)
+            return;
+        toucheBMontree = montrer;
+        flecheB.gameObject.SetActive(montrer);
+        if (rendusToucheB != null)
+            rendusToucheB.SetPropertyBlock(montrer ? toucheJaune : null);
+    }
+
+    private void CreerFlecheB()
+    {
+        // La touche "Button_B" du modèle de manette XRI (XR Controller Right).
+        foreach (Transform objet in FindObjectsByType<Transform>(FindObjectsSortMode.None))
+        {
+            if (objet.name == "Button_B" && objet.TryGetComponent(out Renderer rendu))
+            {
+                toucheB = objet;
+                rendusToucheB = rendu;
+                break;
+            }
+        }
+        if (toucheB == null)
+            return; // pas de manette dessinée (mains suivies) : seulement le texte
+
+        toucheJaune = new MaterialPropertyBlock();
+        toucheJaune.SetColor("_BaseColor", couleur);
+        flecheB = new GameObject("FlecheToucheB").transform;
+        flecheB.gameObject.layer = 5; // calque "UI" : l'appareil photo ne la filme pas
+        flecheB.localScale = Vector3.one * 0.5f; // la flèche de "Vite !" fait 4 cm : ici 2 cm
+        flecheB.gameObject.AddComponent<MeshFilter>().sharedMesh = ReservoirBombe.MaillageFleche();
+        flecheB.gameObject.AddComponent<MeshRenderer>().sharedMaterial = new Material(Shader.Find("Sprites/Default")) { color = couleur };
+        flecheB.gameObject.SetActive(false);
+    }
+
+    private void OnEnable() => Application.onBeforeRender += PlacerFlecheB;
+
+    // Placée juste avant l'image, après la mise à jour de la manette : elle ne traîne pas derrière la main.
+    [BeforeRenderOrder(int.MaxValue)]
+    private void PlacerFlecheB()
+    {
+        if (flecheB == null || toucheB == null || !flecheB.gameObject.activeSelf || Camera.main == null)
+            return;
+        Vector3 haut = toucheB.up; // le dessus de la manette
+        // Au-dessus de la touche, pointe vers elle, avec un va-et-vient rapide (4 mm, trois fois par seconde).
+        float bouge = Mathf.Sin(Time.time * Mathf.PI * 6f) * 0.004f;
+        Vector3 bout = toucheB.position + haut * (0.008f + bouge);
+        Vector3 versYeux = Vector3.ProjectOnPlane(bout - Camera.main.transform.position, haut);
+        if (versYeux == Vector3.zero)
+            versYeux = toucheB.forward;
+        flecheB.rotation = Quaternion.LookRotation(versYeux, -haut); // de face pour les yeux, la pointe vers la touche
+        flecheB.position = bout + haut * 0.02f; // la pointe est à 2 cm de la base
     }
 
     // Accroché à la tête, placé comme "Vite !" (MessageRelance) : bien dans le champ de vision.
@@ -69,13 +140,17 @@ public class AideFigures : MonoBehaviour
 
     private void OnDisable()
     {
+        Application.onBeforeRender -= PlacerFlecheB;
         if (texte != null)
             texte.gameObject.SetActive(false);
+        MontrerToucheB(false);
     }
 
     private void OnDestroy()
     {
         if (texte != null)
             Destroy(texte.gameObject);
+        if (flecheB != null)
+            Destroy(flecheB.gameObject);
     }
 }
