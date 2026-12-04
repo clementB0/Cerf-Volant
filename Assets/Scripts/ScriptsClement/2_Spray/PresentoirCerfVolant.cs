@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 
 // FONCTIONNALITÉ : quand la découpe est finie, le cerf-volant fait "pouf" et réapparaît sur un petit chevalet
@@ -63,7 +63,8 @@ public class PresentoirCerfVolant : MonoBehaviour
         transform.position -= transform.right * (forme.center.x * transform.lossyScale.x);
 
         // 4) Le chevalet autour, puis pouf là où il apparaît.
-        GameObject presentoir = ConstruirePresentoir(surTable, rebord, centre + hautToile * haut, droite, devant, hautToile, dosToile, demiLargeur);
+        GameObject presentoir = ConstruirePresentoir(surTable, rebord, centre + hautToile * haut, droite, devant, hautToile, dosToile, demiLargeur,
+            materiauPresentoir, epaisseur);
         Pouf(centre);
         PiedChevalet = surTable;
         Devant = devant;
@@ -79,39 +80,39 @@ public class PresentoirCerfVolant : MonoBehaviour
     }
 
     // Un petit chevalet comme ceux des toiles miniatures : un rebord, deux pieds écartés devant,
-    // un montant derrière la toile qui dépasse en haut, et un pied d'appui derrière.
-    private GameObject ConstruirePresentoir(Vector3 surTable, Vector3 rebord, Vector3 sommetToile, Vector3 droite, Vector3 devant,
-                                      Vector3 hautToile, Vector3 dosToile, float demiLargeur)
+    // un montant derrière la toile qui dépasse en haut, et un pied d'appui derrière. (Aussi utilisé par LivrePhotos.)
+    public static GameObject ConstruirePresentoir(Vector3 surTable, Vector3 rebord, Vector3 sommetToile, Vector3 droite, Vector3 devant,
+                                      Vector3 hautToile, Vector3 dosToile, float demiLargeur, Material materiau, float epaisseur)
     {
         GameObject presentoir = new GameObject("Presentoir");
         float largeur = demiLargeur * 0.8f;    // le rebord est un peu moins large que la toile
         Vector3 derriere = dosToile * 0.012f;  // le bois est juste derrière la toile, pour ne pas passer devant
 
         // Le rebord, sous le bas de la toile.
-        Baguette(presentoir, rebord - droite * largeur, rebord + droite * largeur);
+        Baguette(presentoir, rebord - droite * largeur, rebord + droite * largeur, materiau, epaisseur);
 
         // Les deux pieds avant : des bouts du rebord jusqu'à la table, un peu écartés et un peu vers le joueur.
-        Baguette(presentoir, rebord - droite * largeur * 0.8f, surTable - droite * (largeur * 0.8f + 0.02f) - devant * 0.02f);
-        Baguette(presentoir, rebord + droite * largeur * 0.8f, surTable + droite * (largeur * 0.8f + 0.02f) - devant * 0.02f);
+        Baguette(presentoir, rebord - droite * largeur * 0.8f, surTable - droite * (largeur * 0.8f + 0.02f) - devant * 0.02f, materiau, epaisseur);
+        Baguette(presentoir, rebord + droite * largeur * 0.8f, surTable + droite * (largeur * 0.8f + 0.02f) - devant * 0.02f, materiau, epaisseur);
 
         // Le montant du milieu, derrière la toile, penché comme elle, qui dépasse un peu au-dessus.
         Vector3 piedMontant = surTable + derriere;
         Vector3 hautMontant = sommetToile + hautToile * 0.02f + derriere;
-        Baguette(presentoir, piedMontant, hautMontant);
+        Baguette(presentoir, piedMontant, hautMontant, materiau, epaisseur);
 
         // Le pied d'appui : du milieu du montant jusqu'à la table, loin derrière : c'est lui qui tient tout incliné.
-        Baguette(presentoir, Vector3.Lerp(piedMontant, hautMontant, 0.6f), surTable + devant * 0.12f);
+        Baguette(presentoir, Vector3.Lerp(piedMontant, hautMontant, 0.6f), surTable + devant * 0.12f, materiau, epaisseur);
         return presentoir;
     }
 
     // Une baguette de bois (un cube très allongé) qui va d'un point à un autre.
-    private void Baguette(GameObject parent, Vector3 de, Vector3 a)
+    private static void Baguette(GameObject parent, Vector3 de, Vector3 a, Material materiau, float epaisseur)
     {
         GameObject baguette = GameObject.CreatePrimitive(PrimitiveType.Cube);
         baguette.name = "Baguette";
         baguette.transform.SetParent(parent.transform, false);
         Destroy(baguette.GetComponent<Collider>()); // pas de collision : il ne doit pas bloquer le jet de peinture
-        baguette.GetComponent<Renderer>().sharedMaterial = materiauPresentoir;
+        baguette.GetComponent<Renderer>().sharedMaterial = materiau;
 
         // Au milieu des deux points, tournée vers le second, aussi longue que l'écart entre eux.
         baguette.transform.position = (de + a) / 2f;

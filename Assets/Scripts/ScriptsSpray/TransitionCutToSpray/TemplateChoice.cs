@@ -108,6 +108,7 @@ public class TemplateChoice : MonoBehaviour
         label.text = text;
         label.fontSize = size;
         label.alignment = TextAlignmentOptions.Center;
+        label.color = new Color(1f, 0.85f, 0.2f); // jaune vif, comme les autres indications
         label.rectTransform.sizeDelta = new Vector2(width, 0.036f);
         label.textWrappingMode = TextWrappingModes.NoWrap;
     }

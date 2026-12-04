@@ -1,60 +1,65 @@
 using TMPro;
 using UnityEngine;
 
-// FONCTIONNALITÉ : l'aide des figures. Au début du vol, un petit panneau devant les yeux explique
-// comment faire les figures : B seul = plongeon, B + joystick gauche à droite = salto, en bas = toupie, à gauche = rebond, en haut = fusée (voir FigureCerfVolant).
-// Il disparaît dès la première figure (on a compris), ou au bout de 20 secondes de vol.
-// À mettre sur "PieceDecoupee", avec FigureCerfVolant et VolCerfVolant.
+// FONCTIONNALITÉ : les aides du vol, un petit texte devant les yeux.
+//  1) Au début du vol : les commandes, en simple (B = une figure, B + joystick = les autres, voir FigureCerfVolant).
+//     Il disparaît dès la première figure (on a compris).
+//  2) Ensuite : "Attrape les oiseaux !", jusqu'au premier cercle de 5 oiseaux complet (ObstaclesOiseaux).
+// À mettre sur "PieceDecoupee", avec FigureCerfVolant et VolCerfVolant (et ObstaclesOiseaux pour le 2e texte).
 [RequireComponent(typeof(FigureCerfVolant), typeof(VolCerfVolant))]
 public class AideFigures : MonoBehaviour
 {
     [SerializeField] private Color couleur = new Color(1f, 0.85f, 0.2f); // jaune vif, comme les autres indications
     [SerializeField] private float distance = 0.7f;                      // à 70 cm devant les yeux
-    [SerializeField] private float dureeMax = 20f;                       // au plus 20 secondes de vol
     [SerializeField] private TMP_FontAsset police;                       // la police (North Kids SDF) ; vide = la police par défaut
+
+    private const string Commandes = "Appuie sur B :\nune figure !\n<size=70%>B + joystick : d'autres figures</size>";
+    private const string Oiseaux = "Attrape les oiseaux !";
 
     private FigureCerfVolant figures;
     private VolCerfVolant vol;
-    private Transform panneau;
-    private float tempsVol;   // combien de temps de vol avec l'aide affichée
-    private bool fini;        // vrai quand l'aide ne doit plus revenir
+    private ObstaclesOiseaux oiseaux;
+    private TextMeshPro texte;
+    private bool oiseauxAttrapes; // vrai après le premier cercle complet : plus d'aide
 
     private void Start()
     {
         figures = GetComponent<FigureCerfVolant>();
         vol = GetComponent<VolCerfVolant>();
+        oiseaux = GetComponent<ObstaclesOiseaux>();
+        if (oiseaux != null)
+            oiseaux.CercleComplet += () => oiseauxAttrapes = true;
     }
 
     private void Update()
     {
-        if (!fini && (figures.FiguresFaites > 0 || tempsVol > dureeMax))
-            fini = true;
+        // Après la 1re figure : les oiseaux (s'il y en a sur ce cerf-volant), puis plus rien.
+        string message = figures.FiguresFaites == 0 ? Commandes
+                       : oiseaux != null && !oiseauxAttrapes ? Oiseaux
+                       : null;
 
-        // Pendant le vol, pas pendant une chute ni quand "Releve vite !" est affiché.
-        bool montrer = !fini && vol.EnVol && !vol.Tombe && !vol.AttendRelance && Camera.main != null;
-        if (montrer)
-            tempsVol += Time.deltaTime;
-        if (panneau == null)
+        // Pendant le vol, pas pendant une chute ni quand "Vite !" est affiché.
+        bool montrer = message != null && vol.EnVol && !vol.Tombe && !vol.AttendRelance && Camera.main != null;
+        if (texte == null)
         {
             if (!montrer)
                 return;
             Creer(Camera.main.transform);
         }
-        panneau.gameObject.SetActive(montrer);
+        texte.gameObject.SetActive(montrer);
+        if (montrer)
+            texte.text = message;
     }
 
     // Accroché à la tête, un peu sous le regard (pour ne pas cacher le cerf-volant).
     private void Creer(Transform tete)
     {
-        TextMeshPro texte = new GameObject("AideFigures").AddComponent<TextMeshPro>();
-        panneau = texte.transform;
-        panneau.gameObject.layer = 5; // calque "UI" : l'appareil photo ne le filme pas
-        panneau.SetParent(tete, false);
-        panneau.localPosition = new Vector3(0f, -0.2f, distance);
+        texte = new GameObject("AideFigures").AddComponent<TextMeshPro>();
+        texte.gameObject.layer = 5; // calque "UI" : l'appareil photo ne le filme pas
+        texte.transform.SetParent(tete, false);
+        texte.transform.localPosition = new Vector3(0f, -0.2f, distance);
         texte.rectTransform.sizeDelta = new Vector2(0.5f, 0.32f);
-        texte.text = "Fais des figures !\n<size=70%>B : plongeon\nB + joystick a droite : salto\nB + joystick en bas : toupie\n" +
-                     "B + joystick a gauche : rebond\nB + joystick en haut : fusee</size>";
-        texte.fontSize = 0.4f; // environ 4 cm de haut pour le titre
+        texte.fontSize = 0.4f; // environ 4 cm de haut
         if (police != null)
             texte.font = police;
         texte.fontStyle = FontStyles.Bold;
@@ -64,13 +69,13 @@ public class AideFigures : MonoBehaviour
 
     private void OnDisable()
     {
-        if (panneau != null)
-            panneau.gameObject.SetActive(false);
+        if (texte != null)
+            texte.gameObject.SetActive(false);
     }
 
     private void OnDestroy()
     {
-        if (panneau != null)
-            Destroy(panneau.gameObject);
+        if (texte != null)
+            Destroy(texte.gameObject);
     }
 }

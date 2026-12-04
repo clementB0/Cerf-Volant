@@ -53699,13 +53699,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 900000720}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.72, y: 0.72, z: 0.45}
+  m_LocalRotation: {x: -0, y: 0.2779005, z: -0, w: 0.96060985}
+  m_LocalPosition: {x: 0.552, y: 0.72, z: 0.436}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 32.27, z: 0}
 --- !u!114 &900000722
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -53728,6 +53728,10 @@ MonoBehaviour:
   - {fileID: 2800000, guid: 132c16abb4ac43dfb7db3557f46b61a2, type: 3}
   sonTournePage: {fileID: 8300000, guid: cb7dcee2ede3478a848cf33697f85b20, type: 3}
   shaderPapier: {fileID: 4800000, guid: 650dd9526735d5b46b79224bc6e94025, type: 3}
+  materiauPresentoir: {fileID: 2100000, guid: 11bd6cce75896b9c3557df4a42d53183, type: 2}
+  echelle: 0.7
+  inclinaison: 15
+  hauteurRebord: 0.05
 --- !u!114 &900000831 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8140000000000000006, guid: 5482f222364746ea8fc4095f87487d76, type: 3}

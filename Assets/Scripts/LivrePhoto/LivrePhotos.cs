@@ -14,6 +14,12 @@ public class LivrePhotos : MonoBehaviour
     [SerializeField] private AudioClip sonTournePage;
     [SerializeField] private Shader shaderPapier;
 
+    [Header("Présentoir (le même chevalet que le cerf-volant)")]
+    [SerializeField] private Material materiauPresentoir;   // Table.mat : bois marron
+    [SerializeField] private float echelle = 0.7f;          // le livre est réduit pour tenir sur le petit chevalet
+    [SerializeField] private float inclinaison = 15f;       // penché vers l'arrière, comme la toile du cerf-volant
+    [SerializeField] private float hauteurRebord = 0.05f;   // le rebord qui porte le livre, au-dessus de la table
+
     private const float LargeurPage = 0.162f;
     private const float HauteurPage = 0.229f;
     private const float DureeTournePage = 0.32f;
@@ -50,6 +56,9 @@ public class LivrePhotos : MonoBehaviour
         papier = new Material(shaderPapier != null ? shaderPapier : Shader.Find("Universal Render Pipeline/Unlit"));
         papier.color = Color.white;
 
+        // Avant le guide : sa "place sur la table" devient la place sur le chevalet.
+        PoserSurPresentoir();
+
         if (pagesGuide != null && pagesGuide.Length != 0)
             InstallerGuide();
 
@@ -60,6 +69,32 @@ public class LivrePhotos : MonoBehaviour
         Bloc(new Vector3(0.004f, 0.011f, 0.23f), new Vector3(0f, 0.017f, 0f), new Color(0.5f, 0.45f, 0.4f), false);
     }
 
+    // Le livre ouvert est relevé sur un petit chevalet, là où il était posé : pages face au joueur,
+    // le haut des pages (son axe z) vers le haut, penché vers l'arrière, le bas posé sur le rebord.
+    private void PoserSurPresentoir()
+    {
+        Vector3 surTable = transform.position;
+        Vector3 devant = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized; // du joueur vers le livre
+        if (devant == Vector3.zero)
+            devant = Vector3.forward;
+        Vector3 droite = Vector3.Cross(Vector3.up, devant);
+        float angle = inclinaison * Mathf.Deg2Rad;
+        Vector3 hautToile = Vector3.up * Mathf.Cos(angle) + devant * Mathf.Sin(angle);
+        Vector3 dosToile = devant * Mathf.Cos(angle) - Vector3.up * Mathf.Sin(angle);
+
+        transform.localScale *= echelle;
+        float s = transform.lossyScale.x;
+        const float demiHauteurLivre = 0.125f; // la couverture fait 25 cm de haut (axe z)
+        const float demiLargeurLivre = 0.18f;  // et 36 cm de large ouverte
+        Vector3 rebord = surTable + Vector3.up * hauteurRebord;
+        Vector3 centre = rebord + hautToile * (demiHauteurLivre * s);
+        // Le dessous de la couverture (son y = 0) contre le bois : les pages (y > 0) regardent le joueur.
+        transform.SetPositionAndRotation(centre, Quaternion.LookRotation(hautToile, -dosToile));
+
+        PresentoirCerfVolant.ConstruirePresentoir(surTable, rebord, centre + hautToile * (demiHauteurLivre * s), droite, devant,
+            hautToile, dosToile, demiLargeurLivre * s, materiauPresentoir, 0.015f).transform.SetParent(transform.parent, true);
+    }
+
     private void InstallerGuide()
     {
         // La prise XR utilise la couverture seule, avant la création des pages décoratives.
@@ -68,7 +103,9 @@ public class LivrePhotos : MonoBehaviour
         couverture.size = new Vector3(0.36f, 0.022f, 0.25f);
         couverture.center = Vector3.up * 0.011f;
         corps = gameObject.AddComponent<Rigidbody>();
+        corps.isKinematic = true; // tient sur le chevalet (qui n'a pas de collision)
         prise = gameObject.AddComponent<XRGrabInteractable>();
+        prise.selectExited.AddListener(_ => StartCoroutine(RetourPresentoir()));
         prise.useDynamicAttach = true; // garde la pose du livre au moment où la main le saisit
         prise.throwOnDetach = false;
         choix = FindFirstObjectByType<ChoixCerfVolant>(FindObjectsInactive.Include);
@@ -138,16 +175,16 @@ public class LivrePhotos : MonoBehaviour
             TournerPage();
     }
 
-    private void FixedUpdate()
+    // Lâché : il retourne sur son chevalet (XR termine le lâcher en fin d'image, on attend une image).
+    private IEnumerator RetourPresentoir()
     {
-        // Un livre lâché hors de la table revient à sa place et reste disponible pour la suite.
-        if (prise == null || prise.isSelected || corps.position.y >= 0.3f)
-            return;
-
+        yield return null;
+        if (prise.isSelected)
+            yield break;
+        corps.isKinematic = true;
+        transform.SetPositionAndRotation(poseTable.position, poseTable.rotation);
         corps.position = poseTable.position;
         corps.rotation = poseTable.rotation;
-        corps.linearVelocity = Vector3.zero;
-        corps.angularVelocity = Vector3.zero;
     }
 
     private void AfficherGuide()
