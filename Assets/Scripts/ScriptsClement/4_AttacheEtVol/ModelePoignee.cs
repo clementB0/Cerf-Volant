@@ -9,9 +9,20 @@ public class ModelePoignee : MonoBehaviour
     [SerializeField] private GameObject modele;          // le modèle 3D (SM_Poignee)
     [SerializeField] private float hauteur = 0.2f;       // la vraie hauteur de la poignée, en mètres
     [SerializeField] private bool noeudEnHaut = true;    // le petit nœud de la corde en haut (vers le cerf-volant) ; décocher pour le mettre en bas
+    [SerializeField] private float avancee = 0.08f;      // en main, la poignée est 8 cm devant la manette : on voit les touches et le joystick
 
     private void Awake()
     {
+        // 0) Le point par où la main tient la poignée : 8 cm derrière son centre. Attrapée, elle se place donc
+        //    devant la manette au lieu de la traverser (avant, elle cachait les touches et le joystick).
+        if (TryGetComponent(out UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable prise) && prise.attachTransform == null)
+        {
+            Transform pointDePrise = new GameObject("Point de prise (devant la manette)").transform;
+            pointDePrise.SetParent(transform, false);
+            pointDePrise.localPosition = new Vector3(0f, 0f, -avancee / transform.lossyScale.z); // le bâton est mis à l'échelle : on compte en vrais mètres
+            prise.attachTransform = pointDePrise;
+        }
+
         if (modele == null)
             return;
 
