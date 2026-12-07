@@ -10,6 +10,8 @@ public class PlayButton : MonoBehaviour
     [SerializeField] private string gameSceneName;
     [SerializeField] private CutCoupon coupon;
     [SerializeField] private TMP_Text playLabel;
+    [Tooltip("Scène finale : le jeu est dans la même scène que le menu. Rempli, on enchaîne sur le jeu au lieu de charger une scène.")]
+    [SerializeField] private MenuPuisJeu menuPuisJeu;
 
     private bool cutValidated;
 
@@ -22,6 +24,12 @@ public class PlayButton : MonoBehaviour
         cutValidated = true;
         if (playLabel != null)
             playLabel.color = new Color(0.02f, 0.35f, 0.26f);
+
+        if (menuPuisJeu != null)
+        {
+            StartCoroutine(LoadAfterFeedback(null));
+            return;
+        }
 
         string destination = gameSceneName?.Trim();
         if (string.IsNullOrEmpty(destination))
@@ -41,7 +49,9 @@ public class PlayButton : MonoBehaviour
         if (coupon != null)
             yield return coupon.Separate();
 
-        if (!string.IsNullOrEmpty(destination))
+        if (menuPuisJeu != null)
+            menuPuisJeu.Lancer(); // éteint le menu (et ce composant avec) : c'est la dernière chose à faire ici
+        else if (!string.IsNullOrEmpty(destination))
             SceneManager.LoadSceneAsync(destination);
     }
 }
