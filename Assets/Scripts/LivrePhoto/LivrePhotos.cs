@@ -114,6 +114,10 @@ public class LivrePhotos : MonoBehaviour
         choix = FindFirstObjectByType<ChoixCerfVolant>(FindObjectsInactive.Include);
         decoupe = FindFirstObjectByType<TransitionDecoupePeinture>(FindObjectsInactive.Include);
         peinture = FindFirstObjectByType<FinPeinture>(FindObjectsInactive.Include);
+        // Suivi par les zones de réapparition, comme les crayons et les bombes. (Pas dans leur liste de l'Inspector :
+        // elles notent les places dans Awake, avant que le livre monte sur son chevalet.)
+        foreach (RespawnZone zone in FindObjectsByType<RespawnZone>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            zone.Suivre(transform);
 
         guide = new GameObject("Guide de fabrication");
         guide.transform.SetParent(transform, false);
@@ -181,28 +185,20 @@ public class LivrePhotos : MonoBehaviour
         yield return null;
         if (prise.isSelected || Vector3.Distance(transform.position, poseTable.position) > distanceAimant)
             yield break;
-        corps.linearVelocity = Vector3.zero;
-        corps.angularVelocity = Vector3.zero;
-        corps.constraints = RigidbodyConstraints.FreezeAll;
-        transform.SetPositionAndRotation(poseTable.position, poseTable.rotation);
-        corps.position = poseTable.position;
-        corps.rotation = poseTable.rotation;
+        RemettreSurChevalet();
     }
 
-    // Tombé par terre (la zone de réapparition, comme les bombes) : pouf, et il revient sur son chevalet.
-    // RespawnZone ne peut pas le suivre : elle note les places dans Awake, avant que le livre monte sur le chevalet.
-    private void OnTriggerEnter(Collider zone)
+    // Remis à sa place sur le chevalet, et bloqué (le chevalet n'a pas de collision).
+    // Aussi appelé par RespawnZone : tombé par terre ou derrière le chevalet du cerf-volant (ObjetsDerriereChevalet),
+    // il revient comme les crayons et les bombes.
+    public void RemettreSurChevalet()
     {
-        if (prise == null || prise.isSelected || !zone.TryGetComponent(out RespawnZone _))
-            return;
-        Pouf(transform.position);
         corps.linearVelocity = Vector3.zero;
         corps.angularVelocity = Vector3.zero;
         corps.constraints = RigidbodyConstraints.FreezeAll;
         transform.SetPositionAndRotation(poseTable.position, poseTable.rotation);
         corps.position = poseTable.position;
         corps.rotation = poseTable.rotation;
-        Pouf(poseTable.position);
     }
 
     private void AfficherGuide()

@@ -23,6 +23,12 @@ public class RespawnZone : MonoBehaviour
             ReplacerObjet(cible, spawn);
     }
 
+    // Pour un objet qui prend sa place de départ après le lancement (le livre, posé sur son chevalet dans son Start).
+    public void Suivre(Transform cible)
+    {
+        pointsDeSpawn[cible] = new Pose(cible.position, cible.rotation);
+    }
+
     private void Reset()
     {
         GetComponent<BoxCollider>().isTrigger = true;
@@ -78,6 +84,11 @@ public class RespawnZone : MonoBehaviour
     {
         if (cible.TryGetComponent(out PaintReservoir reservoir) && reservoir.OnRail)
             return;
+        if (cible.TryGetComponent(out LivrePhotos livre))
+        {
+            livre.RemettreSurChevalet(); // sinon il tomberait de son chevalet, qui n'a pas de collision
+            return;
+        }
 
         if (cible.TryGetComponent(out Rigidbody rb))
         {

@@ -163,6 +163,7 @@ public static class FusionSceneFinale
             GameObject enchainement = new GameObject("Enchaînement menu → jeu");
             SceneManager.MoveGameObjectToScene(enchainement, scene3D);
             MenuPuisJeu bascule = enchainement.AddComponent<MenuPuisJeu>();
+            enchainement.AddComponent<SansDeplacement>(); // pas de déplacement ni de saut dès le menu (celui de ChoixCerfVolant n'est allumé qu'avec le jeu)
             var reglages = new SerializedObject(bascule);
             reglages.FindProperty("menu").objectReferenceValue = menu;
             reglages.FindProperty("jeu").objectReferenceValue = jeu;

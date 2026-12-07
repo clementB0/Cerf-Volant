@@ -42229,6 +42229,7 @@ GameObject:
   m_Component:
   - component: {fileID: 499579845}
   - component: {fileID: 499579844}
+  - component: {fileID: 1999000001}
   m_Layer: 0
   m_Name: "Encha\xEEnement menu \u2192 jeu"
   m_TagString: Untagged
@@ -76170,7 +76171,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 900000500}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 34a66f33077794630f4ee1d3d63eaa6e, type: 3}
   m_Name: 
@@ -187239,3 +187240,15 @@ SceneRoots:
   - {fileID: 1755429868}
   - {fileID: 282198828}
   - {fileID: 499579845}
+--- !u!114 &1999000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 499579843}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c716bac69b593afcd5a2413aefbe2109, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SansDeplacement
