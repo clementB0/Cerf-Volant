@@ -24231,7 +24231,6 @@ Transform:
   - {fileID: 900000721}
   - {fileID: 634727760}
   - {fileID: 1863276866}
-  - {fileID: 705470466}
   - {fileID: 900001001}
   - {fileID: 1000921326}
   - {fileID: 1822176503}
@@ -42230,6 +42229,7 @@ GameObject:
   - component: {fileID: 499579845}
   - component: {fileID: 499579844}
   - component: {fileID: 1999000001}
+  - component: {fileID: 900000503}
   m_Layer: 0
   m_Name: "Encha\xEEnement menu \u2192 jeu"
   m_TagString: Untagged
@@ -57668,7 +57668,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 282198828}
+    m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 299587828522201616, guid: 68a15f629017cb64fba7f7170646cd73, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -75248,7 +75248,6 @@ GameObject:
   m_Component:
   - component: {fileID: 900000501}
   - component: {fileID: 900000502}
-  - component: {fileID: 900000503}
   - component: {fileID: 900000504}
   - component: {fileID: 900000505}
   - component: {fileID: 900000506}
@@ -75301,7 +75300,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 900000500}
+  m_GameObject: {fileID: 499579843}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a2c32fae224684c3961697279372c86b, type: 3}
@@ -187182,6 +187181,7 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
+  - {fileID: 705470466}
   - {fileID: 299639869}
   - {fileID: 1557259826}
   - {fileID: 1208684956}

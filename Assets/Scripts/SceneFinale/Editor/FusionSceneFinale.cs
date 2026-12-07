@@ -46,7 +46,7 @@ public static class FusionSceneFinale
     private static readonly string[] JeuToujoursAllume =
     {
         "XR Origin (XR Rig)", "EventSystem", "XR Interaction Manager", "Vent du décor",
-        "Area Light - appoint temps réel", "Plane",
+        "Area Light - appoint temps réel", "Plane", "Radio_Modele3D", // la radio marche aussi pendant le menu
     };
 
     // MainMenu : on ne garde que le menu lui-même (tout le reste est en double avec Ajout3D ou GameScene).
