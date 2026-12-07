@@ -3841,7 +3841,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 1.52}
+  m_AnchoredPosition: {x: 0, y: 1.28}
   m_SizeDelta: {x: 461.1111, y: 166.1}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1001 &45160791
@@ -170532,15 +170532,15 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2001000000}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.024208065, y: -0, z: -0, w: 0.999707}
-  m_LocalPosition: {x: 0, y: 1.182, z: 0.57}
+  m_LocalRotation: {x: 0.024191013, y: 0.035858728, z: 0.00086791464, w: 0.9990637}
+  m_LocalPosition: {x: -0.046, y: 0.909, z: 0.557}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2001000025}
   - {fileID: 2001000016}
   m_Father: {fileID: 1755429868}
-  m_LocalEulerAnglesHint: {x: 2.774, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 2.767, y: 4.116, z: 0.199}
 --- !u!23 &2001000002
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -170982,7 +170982,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 30, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0.6, y: 1.52}
+  m_AnchoredPosition: {x: 0.6, y: 1.025}
   m_SizeDelta: {x: 154, y: 104}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &2001000085
