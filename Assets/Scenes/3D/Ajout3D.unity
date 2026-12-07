@@ -170408,6 +170408,18 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 1d65bd7ed4ba64f45a0bb020f763918a, type: 3}
   m_PrefabInstance: {fileID: 1998488335}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1999000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 499579843}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c716bac69b593afcd5a2413aefbe2109, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SansDeplacement
 --- !u!1001 &1999598683
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -171060,7 +171072,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 6.95
+  m_fontSize: 6.6
   m_fontSizeBase: 14
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -184420,6 +184432,10 @@ PrefabInstance:
       propertyPath: m_LocalPosition.y
       value: 0.039208934
       objectReference: {fileID: 0}
+    - target: {fileID: 877500781244628140, guid: 2133276ebb384b84a830c5b17218972e, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 7844d609d380cae4fb3e79c27e037566, type: 2}
     - target: {fileID: 8267871477911620152, guid: 2133276ebb384b84a830c5b17218972e, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0.495
@@ -187240,15 +187256,3 @@ SceneRoots:
   - {fileID: 1755429868}
   - {fileID: 282198828}
   - {fileID: 499579845}
---- !u!114 &1999000001
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 499579843}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c716bac69b593afcd5a2413aefbe2109, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SansDeplacement
