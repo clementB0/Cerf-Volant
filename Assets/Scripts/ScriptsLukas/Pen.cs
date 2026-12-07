@@ -117,6 +117,8 @@ public class Pen : MonoBehaviour
                 coccinelle.RecevoirCrayon(couleurMine);
                 zone = null;
             }
+            else if (zone == null && !gomme)
+                MarquesEphemeres.Crayon(tip.position, contactTolerance, couleurMine, rayonTrait); // le livre : trait éphémère
         }
 
         toucheSurface = zone != null;

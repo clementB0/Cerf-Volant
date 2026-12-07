@@ -123,6 +123,12 @@ public class SprayPainter : MonoBehaviour
             if (!found)
                 continue;
 
+            if (closestHit.collider.TryGetComponent<MarquesEphemeres>(out var livre))
+            {
+                livre.Spray(closestHit.point, sprayColor.PaintColor);
+                continue;
+            }
+
             if (closestHit.collider.TryGetComponent<Coccinelle>(out var coccinelle))
             {
                 coccinelle.RecevoirSpray(sprayColor.PaintColor);

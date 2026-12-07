@@ -9,10 +9,12 @@ public class HeliceMoulin : MonoBehaviour
 {
     [SerializeField] private float vitesse = 20f;     // en degrés par seconde : environ un tour toutes les 18 secondes
     [SerializeField] private float variation = 0.3f;  // le vent souffle plus ou moins fort : la vitesse varie de ±30 %
+    [SerializeField] private bool retournee = true;   // l'hélice du modèle est montée à l'envers : un demi-tour pour que ses voiles prennent le vent
 
     private Transform forme;   // l'objet qui porte le maillage de l'hélice
     private Vector3 centre;    // le moyeu, dans le repère du maillage
     private Vector3 axe;       // l'axe de rotation, dans le repère du maillage
+    private float sens = 1f;   // -1 quand l'hélice est retournée : elle garde le même sens de rotation pour le joueur
 
     private TraitsDeVent traits;
 
@@ -45,6 +47,15 @@ public class HeliceMoulin : MonoBehaviour
         axe = taille.x <= taille.y && taille.x <= taille.z ? Vector3.right
             : taille.y <= taille.z ? Vector3.up
             : Vector3.forward;
+
+        // Retournée sur place (demi-tour autour de la verticale, par le moyeu) : toujours face à nous, au même endroit,
+        // mais l'inclinaison des voiles est inversée. Le sens de rotation vu du joueur, lui, ne change pas (sens = -1,
+        // car l'axe du maillage s'est retourné avec elle) : les voiles sont maintenant dans le bon sens pour ce vent.
+        if (retournee)
+        {
+            transform.RotateAround(forme.TransformPoint(centre), Vector3.up, 180f);
+            sens = -1f;
+        }
     }
 
     private void Update()
@@ -53,7 +64,7 @@ public class HeliceMoulin : MonoBehaviour
         float vent = 1f + (Mathf.PerlinNoise(Time.time * 0.15f, 0f) * 2f - 1f) * variation;
         Vector3 moyeu = forme.TransformPoint(centre);
         Vector3 axeMonde = forme.TransformDirection(axe);
-        transform.RotateAround(moyeu, axeMonde, vitesse * vent * Time.deltaTime);
+        transform.RotateAround(moyeu, axeMonde, sens * vitesse * vent * Time.deltaTime);
         if (traits != null)
         {
             // Le signe de l’axe du maillage est arbitraire. On l’oriente du moyeu vers le bâtiment.

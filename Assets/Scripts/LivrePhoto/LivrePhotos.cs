@@ -102,6 +102,7 @@ public class LivrePhotos : MonoBehaviour
         BoxCollider couverture = gameObject.AddComponent<BoxCollider>();
         couverture.size = new Vector3(0.36f, 0.022f, 0.25f);
         couverture.center = Vector3.up * 0.011f;
+        gameObject.AddComponent<MarquesEphemeres>(); // tag et crayon sur le livre, effacés en 1,29 s
         corps = gameObject.AddComponent<Rigidbody>();
         // Pas cinématique (sinon XRI le remet cinématique au lâcher et il ne vole pas) :
         // tout bloqué tant qu'il est sur le chevalet, qui n'a pas de collision.
