@@ -264,15 +264,13 @@ public class LivrePhotos : MonoBehaviour
     }
 
     // Coroutine lancée par ActualiserPage quand l'étape change : le livre magique feuillette tout seul.
-    // Une trentaine de feuilles tournent de droite à gauche à la suite (pages du guide au hasard),
+    // Une trentaine de feuilles tournent de droite à gauche à la suite (blanches),
     // et la dernière découvre la bonne page de l'étape.
     private IEnumerator AnimerFeuille(int destination)
     {
-        // Les planches dans l'ordre où elles défilent : l'actuelle, des pages au hasard, puis la bonne.
+        // Les planches dans l'ordre où elles défilent : l'actuelle, des pages blanches (pas d'image), puis la bonne.
         Texture2D[] planches = new Texture2D[NombreFeuilles + 1];
         planches[0] = pagesGuide[pageActuelle];
-        for (int i = 1; i < NombreFeuilles; i++)
-            planches[i] = pagesGuide[Random.Range(0, pagesGuide.Length)];
         planches[NombreFeuilles] = pagesGuide[destination];
         pageActuelle = destination;
 

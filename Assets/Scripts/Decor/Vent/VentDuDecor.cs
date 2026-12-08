@@ -6,7 +6,7 @@ public sealed class VentDuDecor : MonoBehaviour
     [SerializeField] private Transform nuages;
     [SerializeField] private Transform[] herbes = System.Array.Empty<Transform>();
     [SerializeField, Min(0f)] private float deriveNuages = 10f;
-    [SerializeField, Range(0f, 5f)] private float inclinaisonHerbe = 0.2f; // même mouvement, plus discret
+    [SerializeField, Range(0f, 5f)] private float inclinaisonHerbe = 0.1f; // même mouvement, très léger
 
     private Vector3 positionNuages;
     private Quaternion[] rotationsHerbes;

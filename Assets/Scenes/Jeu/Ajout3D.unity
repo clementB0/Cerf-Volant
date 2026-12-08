@@ -39815,7 +39815,7 @@ MonoBehaviour:
   - {fileID: 2027201154}
   - {fileID: 600752995}
   deriveNuages: 10
-  inclinaisonHerbe: 0.2
+  inclinaisonHerbe: 0.1
 --- !u!4 &472077722
 Transform:
   m_ObjectHideFlags: 0
