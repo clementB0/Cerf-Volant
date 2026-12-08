@@ -7,7 +7,7 @@ using UnityEngine;
 //     et une petite flèche jaune pointe chacun. Celle de B monte et descend vite (appuie) ; celle du joystick va
 //     à gauche et à droite, puis devant et derrière (pousse-le). B = une figure, B + joystick = les autres (voir FiguresBoutonB).
 //     Tout s'efface dès la première figure (on a compris).
-//  2) Ensuite : le texte "Attrape les oiseaux !", 3,5 s, ou jusqu'au premier cercle de 5 oiseaux complet (OiseauxAAttraper).
+//  2) En même temps, dès que les oiseaux apparaissent (à l'envol) : le texte "Attrape les oiseaux !", pendant 3,5 s de vol.
 // À mettre sur "PieceDecoupee", avec FiguresBoutonB et VolCerfVolant (et OiseauxAAttraper pour le texte).
 [RequireComponent(typeof(FiguresBoutonB), typeof(VolCerfVolant))]
 public class AideFigures : MonoBehaviour
@@ -69,10 +69,10 @@ public class AideFigures : MonoBehaviour
         // 1) Avant la 1re figure : les manettes.
         MontrerIndices(enVol && figures.FiguresFaites == 0);
 
-        // 2) Après la 1re figure : les oiseaux (s'il y en a sur ce cerf-volant) pendant 3,5 s de vol, puis plus rien.
-        if (figures.FiguresFaites > 0 && tempsOiseaux < dureeOiseaux && compteur == null && gameObject.activeInHierarchy)
+        // 2) Dès que les oiseaux apparaissent (le premier part dès l'envol) : "Attrape les oiseaux !" pendant 3,5 s de vol, puis plus rien.
+        if (oiseaux != null && tempsOiseaux < dureeOiseaux && compteur == null && gameObject.activeInHierarchy)
             compteur = StartCoroutine(CompterTempsOiseaux());
-        bool montrer = enVol && figures.FiguresFaites > 0 && oiseaux != null && !oiseauxAttrapes && tempsOiseaux < dureeOiseaux;
+        bool montrer = enVol && oiseaux != null && !oiseauxAttrapes && tempsOiseaux < dureeOiseaux;
         if (texte == null)
         {
             if (!montrer)
@@ -82,7 +82,7 @@ public class AideFigures : MonoBehaviour
         texte.gameObject.SetActive(montrer);
     }
 
-    // Coroutine lancée par Actualiser après la 1re figure : compte 3,5 s de vol (le temps passé tombé ne compte pas),
+    // Coroutine lancée par Actualiser : compte 3,5 s de vol (le temps passé tombé ne compte pas),
     // puis s'arrête toute seule et fait cacher le texte.
     private IEnumerator CompterTempsOiseaux()
     {

@@ -453,7 +453,7 @@ MonoBehaviour:
   m_ReturnToInitialPosition: 1
   m_ApplyIfChildIsTarget: 1
   m_ClampToMaxDistance: 1
-  m_MaxDistance: 0.012
+  m_MaxDistance: 0.005
   m_PokeFilter: {fileID: 2994531647745632745}
 --- !u!114 &2452743310272651539
 MonoBehaviour:

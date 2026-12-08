@@ -6,13 +6,13 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/3D/Ajout3D.unity
+    path: Assets/Scenes/Jeu/Ajout3D.unity
     guid: 4f997e4b097b79c4485d5cb792110eed
   - enabled: 0
-    path: Assets/Scenes/GameScene/MainMenu.unity
+    path: Assets/Scenes/Jeu/MainMenu.unity
     guid: aed2f7c47de003d4ab2ab0b18d256336
   - enabled: 0
-    path: Assets/Scenes/GameScene/GameScene.unity
+    path: Assets/Scenes/Jeu/GameScene.unity
     guid: ec25d30f31c3f0a459395505d15cf897
   m_configObjects:
     Unity.XR.Oculus.Settings: {fileID: 11400000, guid: bfa1182bd221b4ca89619141f66f1260, type: 2}
