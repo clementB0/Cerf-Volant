@@ -175,11 +175,10 @@ public class LivrePhotos : MonoBehaviour
         surface.transform.localRotation = Quaternion.Euler(90f, 0f, 0f) * Quaternion.Euler(0f, dos ? 180f : 0f, 0f);
         surface.transform.localScale = new Vector3(LargeurPage, HauteurPage, 1f);
 
-        // Les deux moitiés viennent de la même planche 2048 × 1024, cadrée sur les pages imprimées.
-        // Les annotations de travail sont en dehors de ce rectangle.
+        // Chaque planche (Tuto_…, 3320 × 2132) est une double page : la moitié gauche et la moitié droite.
         Material matiere = new Material(papier);
-        matiere.mainTextureScale = new Vector2(695f / 2048f, 983f / 1024f);
-        matiere.mainTextureOffset = new Vector2((gauche ? 198f : 893f) / 2048f, 12f / 1024f);
+        matiere.mainTextureScale = new Vector2(0.5f, 1f);
+        matiere.mainTextureOffset = new Vector2(gauche ? 0f : 0.5f, 0f);
         surface.GetComponent<Renderer>().sharedMaterial = matiere;
         return matiere;
     }

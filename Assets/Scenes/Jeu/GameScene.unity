@@ -53722,11 +53722,11 @@ MonoBehaviour:
   fumeePrefab: {fileID: 5925184788085688080, guid: f6753a47ca074b4588f73a5bf092f39d, type: 3}
   sonPouf: {fileID: 8300000, guid: f5a31088b1003eb6a7039944778bc016, type: 3}
   pagesGuide:
-  - {fileID: 2800000, guid: 6005fe0b9aad41629699ca73e0ed593d, type: 3}
-  - {fileID: 2800000, guid: 156a3276464841028a1b66f3fbaa649d, type: 3}
-  - {fileID: 2800000, guid: 6a24fa1918624c879be468e25a4388aa, type: 3}
-  - {fileID: 2800000, guid: 44a25cd7db8d4fcd90cc3515dfb74bf6, type: 3}
-  - {fileID: 2800000, guid: 132c16abb4ac43dfb7db3557f46b61a2, type: 3}
+  - {fileID: 2800000, guid: 4c33d423c62a6fe468a81d5e6e8e985a, type: 3}
+  - {fileID: 2800000, guid: 52002da02c7b9044a8435992325cfa40, type: 3}
+  - {fileID: 2800000, guid: a1a7f644259d1d24da95dcd450789d36, type: 3}
+  - {fileID: 2800000, guid: 64b6aebfca136de498c62ed80be0505e, type: 3}
+  - {fileID: 2800000, guid: 045c1ed1268902e4e845a184a7e14267, type: 3}
   sonTournePage: {fileID: 8300000, guid: cb7dcee2ede3478a848cf33697f85b20, type: 3}
   shaderPapier: {fileID: 4800000, guid: 650dd9526735d5b46b79224bc6e94025, type: 3}
   materiauPresentoir: {fileID: 2100000, guid: 11bd6cce75896b9c3557df4a42d53183, type: 2}
