@@ -5075,7 +5075,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d98131e2bacad524d92e4350a242a14d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SprayColor
+  m_EditorClassIdentifier: Assembly-CSharp::CouleurSpray
   paintColor: {r: 0.04460144, g: 0, b: 1, a: 1}
 --- !u!114 &8462100000000000001
 MonoBehaviour:
@@ -5102,7 +5102,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c0f28c5143aea7d47bf8942517fd5106, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SprayInput
+  m_EditorClassIdentifier: Assembly-CSharp::GachetteSpray
 --- !u!114 &3366708507901468273
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5114,7 +5114,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 29cea62ac47f74944a925723e5154d8d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SprayConeVFX
+  m_EditorClassIdentifier: Assembly-CSharp::ParticulesSpray
   sprayParticles: {fileID: 8608950852755167674}
   coneHalfAngle: 15
   sprayRange: 1.5
@@ -5132,7 +5132,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 150b6483db3881f4d883092d38a78a12, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SprayPainter
+  m_EditorClassIdentifier: Assembly-CSharp::PeintureAuSpray
   paintableSurfaces:
   - {fileID: 0}
   obstacleMask:

@@ -44,7 +44,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5b183614c0a835d47b86908e06a410e5, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Pen
+  m_EditorClassIdentifier: Assembly-CSharp::CrayonDessin
   totalXPixels: 1024
   totalYPixels: 512
   brushSize: 4

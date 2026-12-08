@@ -356,7 +356,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9c3bf0dc90b2b004bb5dd598164f1d4c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Pen
+  m_EditorClassIdentifier: Assembly-CSharp::CrayonDessin
   tip: {fileID: 217299374}
   sonTrait: {fileID: 8300000, guid: 4e6fc74557d54cba9bc5207afc6047a3, type: 3}
   zonesAutorisees: []

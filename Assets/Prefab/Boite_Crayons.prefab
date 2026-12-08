@@ -350,7 +350,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dbce52bd88bbde149981fafecdddb74c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Return
+  m_EditorClassIdentifier: Assembly-CSharp::RetourAuLacher
 --- !u!1 &1603887007502819761 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -4522743698734094277, guid: d0e6cd733c2b69d418aa081b0c244c60, type: 3}
@@ -545,7 +545,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dbce52bd88bbde149981fafecdddb74c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Return
+  m_EditorClassIdentifier: Assembly-CSharp::RetourAuLacher
 --- !u!1 &2507295113512244411 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8480957265262206257, guid: d0e6cd733c2b69d418aa081b0c244c60, type: 3}
@@ -740,7 +740,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dbce52bd88bbde149981fafecdddb74c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Return
+  m_EditorClassIdentifier: Assembly-CSharp::RetourAuLacher
 --- !u!1 &4435502189937543174 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7707853106795594124, guid: d0e6cd733c2b69d418aa081b0c244c60, type: 3}
@@ -1045,7 +1045,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dbce52bd88bbde149981fafecdddb74c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Return
+  m_EditorClassIdentifier: Assembly-CSharp::RetourAuLacher
 --- !u!1 &8563020664943862150 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2426366804391520268, guid: d0e6cd733c2b69d418aa081b0c244c60, type: 3}
@@ -1240,7 +1240,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dbce52bd88bbde149981fafecdddb74c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Return
+  m_EditorClassIdentifier: Assembly-CSharp::RetourAuLacher
 --- !u!1 &9022005226643742197 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 3048167144418301055, guid: d0e6cd733c2b69d418aa081b0c244c60, type: 3}
@@ -1435,4 +1435,4 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dbce52bd88bbde149981fafecdddb74c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Return
+  m_EditorClassIdentifier: Assembly-CSharp::RetourAuLacher

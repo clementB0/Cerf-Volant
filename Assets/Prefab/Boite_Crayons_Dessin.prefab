@@ -1315,7 +1315,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9c3bf0dc90b2b004bb5dd598164f1d4c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Pen
+  m_EditorClassIdentifier: Assembly-CSharp::CrayonDessin
   tip: {fileID: 4781483024285643822}
   zonesAutorisees: []
   couleurMine: {r: 0.02, g: 0.68, b: 0.63, a: 1}
@@ -1357,7 +1357,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9c3bf0dc90b2b004bb5dd598164f1d4c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Pen
+  m_EditorClassIdentifier: Assembly-CSharp::CrayonDessin
   tip: {fileID: 1248776481731134796}
   zonesAutorisees: []
   couleurMine: {r: 0.04, g: 0.04, b: 0.04, a: 1}
@@ -1409,7 +1409,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9c3bf0dc90b2b004bb5dd598164f1d4c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Pen
+  m_EditorClassIdentifier: Assembly-CSharp::CrayonDessin
   tip: {fileID: 1813172681920700934}
   zonesAutorisees: []
   couleurMine: {r: 0.77, g: 0.12, b: 0.16, a: 1}
@@ -1461,7 +1461,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9c3bf0dc90b2b004bb5dd598164f1d4c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Pen
+  m_EditorClassIdentifier: Assembly-CSharp::CrayonDessin
   tip: {fileID: 7650251505817066628}
   zonesAutorisees: []
   couleurMine: {r: 0.23, g: 0.59, b: 0.2, a: 1}
@@ -1503,7 +1503,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9c3bf0dc90b2b004bb5dd598164f1d4c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Pen
+  m_EditorClassIdentifier: Assembly-CSharp::CrayonDessin
   tip: {fileID: 2196171721707533994}
   zonesAutorisees: []
   couleurMine: {r: 0.92, g: 0.48, b: 0.05, a: 1}
@@ -1545,7 +1545,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9c3bf0dc90b2b004bb5dd598164f1d4c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Pen
+  m_EditorClassIdentifier: Assembly-CSharp::CrayonDessin
   tip: {fileID: 9183039352448442570}
   zonesAutorisees: []
   couleurMine: {r: 0.52, g: 0.25, b: 0.76, a: 1}

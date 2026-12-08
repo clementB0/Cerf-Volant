@@ -5107,7 +5107,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d98131e2bacad524d92e4350a242a14d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SprayColor
+  m_EditorClassIdentifier: Assembly-CSharp::CouleurSpray
   paintColor: {r: 1, g: 0, b: 0, a: 1}
   reservoir: {fileID: 0}
   reservoirSocket: {fileID: 7400000000000000010}
@@ -5122,7 +5122,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c0f28c5143aea7d47bf8942517fd5106, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SprayInput
+  m_EditorClassIdentifier: Assembly-CSharp::GachetteSpray
   reservoirSocket: {fileID: 7400000000000000010}
   vibrationDeclenchement: 0.16
 --- !u!114 &6223259374829655826
@@ -5136,7 +5136,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 29cea62ac47f74944a925723e5154d8d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SprayConeVFX
+  m_EditorClassIdentifier: Assembly-CSharp::ParticulesSpray
   sprayParticles: {fileID: 233335852343052817}
   sprayEffectPrefab: {fileID: 0}
   coneHalfAngle: 15
@@ -5155,7 +5155,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 150b6483db3881f4d883092d38a78a12, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SprayPainter
+  m_EditorClassIdentifier: Assembly-CSharp::PeintureAuSpray
   paintableSurfaces:
   - {fileID: 0}
   obstacleMask:
@@ -5189,7 +5189,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 02c46cee253f5a840a02647512070244, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ReservoirSocket
+  m_EditorClassIdentifier: Assembly-CSharp::LogementPot
   insertionPoint: {fileID: 7400000000000000015}
   gunCollider: {fileID: 8341880111485361615}
   compatibleReservoirs: []
@@ -5208,7 +5208,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5a507f694a4ec1c4aa59c208c5fe5799, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ReservoirFeedback
+  m_EditorClassIdentifier: Assembly-CSharp::ClicClipsagePot
   lockClick: {fileID: 8300000, guid: d14b106713a74b448bcab90869f1706e, type: 3}
   volume: 1
   hapticAmplitude: 0.23
@@ -5224,7 +5224,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d34c88de835a1ca40999f95235e2e729, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TriggerAnim
+  m_EditorClassIdentifier: Assembly-CSharp::AnimationGachette
   trigger: {fileID: 1487956167821259531}
   pressedOffset: {x: 0, y: 0.012, z: -0.09}
   pressedEulerAngles: {x: -8, y: 0, z: 0}
