@@ -24,16 +24,19 @@ public class LivrePhotos : MonoBehaviour
     private const float LargeurPage = 0.162f;
     private const float HauteurPage = 0.229f;
     private const float DureeTournePage = 0.32f;
+    private const int NombreFeuilles = 30;     // livre magique : une trentaine de feuilles défilent avant la bonne page
+    private const float EcartFeuilles = 0.05f; // une nouvelle feuille part toutes les 0,05 s (en tout : 1,8 s)
+    private const int FeuillesEnVol = 8;       // au plus 7 feuilles en l'air à la fois (0,32 / 0,05) : on en prépare 8
 
     private XRGrabInteractable prise;
     private Rigidbody corps;
     private Pose poseTable;
     private GameObject guide;
-    private Transform pivotFeuille;
+    private Transform[] feuilles;
     private Material pageGauche;
     private Material pageDroite;
-    private Material recto;
-    private Material verso;
+    private Material[] rectos;
+    private Material[] versos;
     private Coroutine tournePage;
     private int pageActuelle;
     private int phaseSuivie;
@@ -130,12 +133,19 @@ public class LivrePhotos : MonoBehaviour
         pageGauche = CreerPage("Page gauche", guide.transform, new Vector3(-0.083f, 0.024f, 0f), true);
         pageDroite = CreerPage("Page droite", guide.transform, new Vector3(0.083f, 0.024f, 0f), false);
 
-        // Le recto emporte l'ancienne page droite et le verso découvre la page gauche suivante.
-        pivotFeuille = new GameObject("Pli de la feuille").transform;
-        pivotFeuille.SetParent(guide.transform, false);
-        pivotFeuille.localPosition = Vector3.up * 0.0255f;
-        recto = CreerPage("Recto", pivotFeuille, Vector3.right * 0.083f, false);
-        verso = CreerPage("Verso", pivotFeuille, new Vector3(0.083f, -0.0005f, 0f), true, true);
+        // Les feuilles qui tournent : le recto emporte la page droite et le verso découvre la page gauche suivante.
+        // Chacune un rien plus haut que la précédente, pour qu'elles ne se mélangent pas à l'écran quand elles se croisent.
+        feuilles = new Transform[FeuillesEnVol];
+        rectos = new Material[FeuillesEnVol];
+        versos = new Material[FeuillesEnVol];
+        for (int i = 0; i < FeuillesEnVol; i++)
+        {
+            feuilles[i] = new GameObject("Pli de la feuille " + i).transform;
+            feuilles[i].SetParent(guide.transform, false);
+            feuilles[i].localPosition = Vector3.up * (0.0255f + i * 0.0002f);
+            rectos[i] = CreerPage("Recto", feuilles[i], Vector3.right * 0.083f, false);
+            versos[i] = CreerPage("Verso", feuilles[i], new Vector3(0.083f, -0.0005f, 0f), true, true);
+        }
         AfficherGuide();
 
         // Chaque étape du jeu prévient le livre avec son event : c'est là qu'il regarde s'il faut tourner la page.
@@ -182,11 +192,11 @@ public class LivrePhotos : MonoBehaviour
 
     // Regarde à quelle étape en est le joueur, et tourne la page du guide quand il est passé à la suivante.
     // Appelée par les events des étapes (cerf-volant choisi, bombes apparues, peinture validée, dessin commencé, dessin fini),
-    // à la fin d'une feuille qui tourne, et quand le script se rallume.
+    // à la fin du feuilletage, et quand le script se rallume.
     private void ActualiserPage()
     {
         // Une transition reprend la main sur le feuilletage libre une seule fois.
-        // Si une feuille bouge déjà, on attend sa fin avant de rejoindre la nouvelle étape (AnimerFeuille rappelle cette méthode).
+        // Si les feuilles tournent déjà, on attend la fin avant de rejoindre la nouvelle étape (AnimerFeuille rappelle cette méthode).
         if (guide != null && isActiveAndEnabled)
         {
             if (peinture != null && peinture.DessinEnCours)
@@ -242,7 +252,8 @@ public class LivrePhotos : MonoBehaviour
         }
 
         // Au chargement ou après interruption, les deux faces fixes affichent la même étape.
-        pivotFeuille.gameObject.SetActive(false);
+        foreach (Transform feuille in feuilles)
+            feuille.gameObject.SetActive(false);
         pageGauche.mainTexture = pagesGuide[pageActuelle];
         pageDroite.mainTexture = pagesGuide[pageActuelle];
         guide.SetActive(true);
@@ -253,33 +264,58 @@ public class LivrePhotos : MonoBehaviour
         }
     }
 
-    // Coroutine lancée par ActualiserPage quand l'étape change : une feuille tourne de droite à gauche (0,32 s) et montre la nouvelle page.
+    // Coroutine lancée par ActualiserPage quand l'étape change : le livre magique feuillette tout seul.
+    // Une trentaine de feuilles tournent de droite à gauche à la suite (pages du guide au hasard),
+    // et la dernière découvre la bonne page de l'étape.
     private IEnumerator AnimerFeuille(int destination)
     {
-        recto.mainTexture = pagesGuide[pageActuelle];
+        // Les planches dans l'ordre où elles défilent : l'actuelle, des pages au hasard, puis la bonne.
+        Texture2D[] planches = new Texture2D[NombreFeuilles + 1];
+        planches[0] = pagesGuide[pageActuelle];
+        for (int i = 1; i < NombreFeuilles; i++)
+            planches[i] = pagesGuide[Random.Range(0, pagesGuide.Length)];
+        planches[NombreFeuilles] = pagesGuide[destination];
         pageActuelle = destination;
-        verso.mainTexture = pagesGuide[pageActuelle];
-        pageDroite.mainTexture = pagesGuide[pageActuelle];
-        pivotFeuille.localRotation = Quaternion.identity;
-        pivotFeuille.gameObject.SetActive(true);
 
-        if (sonTournePage != null)
-            AudioSource.PlayClipAtPoint(sonTournePage, transform.position, 0.75f);
-
-        for (float temps = 0f; temps < DureeTournePage; temps += Time.deltaTime)
+        int lancees = 0, posees = 0;
+        for (float temps = 0f; posees < NombreFeuilles; temps += Time.deltaTime)
         {
-            float angle = Mathf.SmoothStep(0f, 180f, temps / DureeTournePage);
-            pivotFeuille.localRotation = Quaternion.AngleAxis(angle, Vector3.forward);
+            // D'abord les feuilles en l'air : elles avancent, et celles arrivées à gauche se posent
+            // (avant de relancer leur place pour une nouvelle feuille).
+            for (int i = posees; i < lancees; i++)
+            {
+                float avance = (temps - i * EcartFeuilles) / DureeTournePage;
+                Transform feuille = feuilles[i % FeuillesEnVol];
+                if (avance < 1f)
+                {
+                    feuille.localRotation = Quaternion.AngleAxis(Mathf.SmoothStep(0f, 180f, avance), Vector3.forward);
+                    continue;
+                }
+                pageGauche.mainTexture = planches[i + 1];
+                feuille.gameObject.SetActive(false);
+                posees = i + 1;
+            }
+
+            // Puis les nouvelles feuilles qui partent de la droite (la page de dessous change avec elles).
+            for (; lancees < NombreFeuilles && temps >= lancees * EcartFeuilles; lancees++)
+            {
+                int place = lancees % FeuillesEnVol;
+                rectos[place].mainTexture = planches[lancees];
+                versos[place].mainTexture = planches[lancees + 1];
+                pageDroite.mainTexture = planches[lancees + 1];
+                feuilles[place].localRotation = Quaternion.identity;
+                feuilles[place].gameObject.SetActive(true);
+                if (sonTournePage != null && lancees % 6 == 0) // le froissement revient toutes les 6 feuilles
+                    AudioSource.PlayClipAtPoint(sonTournePage, transform.position, 0.75f);
+            }
             yield return null;
         }
 
-        pageGauche.mainTexture = pagesGuide[pageActuelle];
-        pivotFeuille.gameObject.SetActive(false);
         tournePage = null;
-        ActualiserPage(); // une autre étape a pu passer pendant que la feuille tournait
+        ActualiserPage(); // une autre étape a pu passer pendant que les feuilles tournaient
     }
 
-    // Quand le script s'éteint : on arrête la feuille qui tourne et on affiche la page directement.
+    // Quand le script s'éteint : on arrête le feuilletage et on affiche la page directement.
     private void OnDisable()
     {
         if (guide != null)
@@ -303,8 +339,10 @@ public class LivrePhotos : MonoBehaviour
 
         Destroy(pageGauche);
         Destroy(pageDroite);
-        Destroy(recto);
-        Destroy(verso);
+        foreach (Material matiere in rectos ?? new Material[0])
+            Destroy(matiere);
+        foreach (Material matiere in versos ?? new Material[0])
+            Destroy(matiere);
         Destroy(papier);
     }
 
