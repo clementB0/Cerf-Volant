@@ -1,14 +1,13 @@
 using TMPro;
 using UnityEngine;
 
-// FONCTIONNALITÉ : quand le cerf-volant est peint à 80 %, "Appuie quand tu as fini !" s'affiche au-dessus du bouton rouge,
+// FONCTIONNALITÉ : dès le début de la peinture, "Appuie quand tu as fini !" s'affiche au-dessus du bouton rouge,
 // avec une flèche dessous qui monte et descend en montrant le bouton. Le message disparaît quand la peinture est finie.
 // À mettre sur l'objet "GestionTransitionCutToTag" (toujours actif, à côté de BoutonFinPeinture et TransitionDecoupePeinture).
 [RequireComponent(typeof(TransitionDecoupePeinture))]
 public class MessageFinPeinture : MonoBehaviour
 {
     [SerializeField] private Transform bouton;                            // le bouton rouge "Passer au montage"
-    [SerializeField, Range(0f, 100f)] private float seuil = 80f;          // à partir de 80 % peint
     [SerializeField] private Color couleur = new Color(1f, 0.85f, 0.2f);  // jaune vif, comme les autres indications
     [SerializeField] private TMP_FontAsset police;                        // la police (North Kids SDF) ; vide = la police par défaut
 
@@ -33,7 +32,7 @@ public class MessageFinPeinture : MonoBehaviour
         enabled = true;
     }
 
-    // Reste en Update (seulement pendant la peinture) : il faut suivre le pourcentage peint, et tant que le message
+    // Reste en Update (seulement pendant la peinture) : il faut savoir si la peinture est finie, et tant que le message
     // est affiché, le tourner vers le joueur et faire bouger la flèche à chaque image.
     private void Update()
     {
@@ -48,7 +47,7 @@ public class MessageFinPeinture : MonoBehaviour
             return;
         }
 
-        bool montrer = peinture != null && !peinture.Terminee && peinture.Progression >= seuil
+        bool montrer = peinture != null && !peinture.Terminee
                        && bouton.gameObject.activeInHierarchy && Camera.main != null;
         if (message == null)
         {

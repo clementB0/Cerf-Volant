@@ -302,7 +302,7 @@ public class LivrePhotos : MonoBehaviour
                 pageDroite.mainTexture = planches[lancees + 1];
                 feuilles[place].localRotation = Quaternion.identity;
                 feuilles[place].gameObject.SetActive(true);
-                if (sonTournePage != null && lancees % 6 == 0) // le froissement revient toutes les 6 feuilles
+                if (sonTournePage != null && lancees == 0) // un seul froissement, au départ
                     AudioSource.PlayClipAtPoint(sonTournePage, transform.position, 0.75f);
             }
             yield return null;
