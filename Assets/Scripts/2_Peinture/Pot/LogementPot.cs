@@ -16,7 +16,10 @@ public class LogementPot : MonoBehaviour
     [SerializeField, Min(0.01f)] private float captureRadius = 0.065f;
     [SerializeField, Range(5f, 180f)] private float clipAngle = 15f;    // de combien tourner pour clipser
     [SerializeField, Min(0.01f)] private float pullDistance = 0.04f;   // de combien tirer (en m) pour l'enlever
-    [SerializeField] private Vector3 boiteContact = new Vector3(0.03f, 0.03f, 0.03f); // la boîte autour du logement qui clipse un pot tapé
+    [SerializeField, Min(0f)] private float distanceLogement = 0.02f; // tapé à moins de 2 cm du logement, le pot se clipse
+
+    private const float Contact = 0.004f; // écart pistolet-pot en dessous duquel ils se touchent vraiment (4 mm)
+    private const float Sorti = 0.02f;    // un pot retiré est "sorti" du pistolet à 2 cm : les collisions reviennent
 
     [Header("Retour sonore")]
     [SerializeField] private AudioClip sonRetrait;
@@ -25,8 +28,7 @@ public class LogementPot : MonoBehaviour
     private XRSelectFilterDelegate potFirst;
     private PotPeinture attached;
     private PotPeinture lastRemoved;
-    private PotPeinture retireRecemment;                    // pas reclipsé au contact tant qu'il n'est pas sorti de la boîte
-    private readonly Collider[] touches = new Collider[16];  // ce que la boîte de contact touche (réutilisé à chaque image)
+    private PotPeinture sortant; // pot qui vient de quitter le pistolet : il le traverse sans être poussé ni reclipsé, jusqu'à être sorti
     private IXRSelectInteractor twistingHand;
     private Quaternion lastHandRotation;
     private Vector3 handStart;
@@ -55,6 +57,9 @@ public class LogementPot : MonoBehaviour
     // a tourné ou tiré, et recolle le pot à sa place (après le suivi des manettes, d'où "Late").
     private void LateUpdate()
     {
+        if (sortant != null && (!sortant.isActiveAndEnabled || Ecart(gunCollider, sortant.GrabCollider) > Sorti))
+            RendreCollisions();
+
         if (attached == null)
         {
             FindCandidate();
@@ -104,7 +109,7 @@ public class LogementPot : MonoBehaviour
             // Seul le retrait volontaire d’un pot clipsé déclenche le son.
             if (sonRetrait != null)
                 AudioSource.PlayClipAtPoint(sonRetrait, insertionPoint.position, 0.8f);
-            lastRemoved = retireRecemment = attached;
+            lastRemoved = attached;
             Detach();
             ReservoirRemoved?.Invoke(lastRemoved);
             return;
@@ -143,6 +148,8 @@ public class LogementPot : MonoBehaviour
         if (closest == null)
             return;
 
+        if (closest == sortant)
+            sortant = null; // reposé avant d'être sorti : les collisions sont déjà ignorées
         attached = closest;
         attached.SetOnRail(true);
         Physics.IgnoreCollision(gunCollider, attached.GrabCollider, true);
@@ -151,22 +158,18 @@ public class LogementPot : MonoBehaviour
         ReservoirPlaced?.Invoke();
     }
 
-    // Appelée à chaque image tant qu'aucun pot n'est posé : si le pistolet est en main et que sa boîte de contact
-    // touche un pot posé (pas tenu), le pot est clipsé d'un coup, sans geste de torsion.
+    // Appelée à chaque image tant qu'aucun pot n'est posé : si le pistolet est en main et touche vraiment
+    // un pot posé (pas tenu), juste à côté du logement, le pot est clipsé d'un coup, sans geste de torsion.
     private void ClipserAuContact()
     {
         if (gunGrab == null || !gunGrab.isSelected)
             return;
-        int nombre = Physics.OverlapBoxNonAlloc(insertionPoint.position, boiteContact * 0.5f, touches,
-            insertionPoint.rotation, ~0, QueryTriggerInteraction.Collide);
-        if (retireRecemment != null && Array.IndexOf(touches, retireRecemment.GrabCollider, 0, nombre) < 0)
-            retireRecemment = null; // sorti de la boîte : il pourra de nouveau être clipsé en le tapant
-
         foreach (var reservoir in compatibleReservoirs)
         {
-            if (reservoir == null || reservoir == retireRecemment || !reservoir.isActiveAndEnabled ||
+            if (reservoir == null || reservoir == sortant || !reservoir.isActiveAndEnabled ||
                 reservoir.OnRail || reservoir.Grab.isSelected ||
-                Array.IndexOf(touches, reservoir.GrabCollider, 0, nombre) < 0)
+                (reservoir.GrabCollider.ClosestPoint(insertionPoint.position) - insertionPoint.position).sqrMagnitude > distanceLogement * distanceLogement ||
+                Ecart(gunCollider, reservoir.GrabCollider) > Contact)
                 continue;
 
             attached = reservoir;
@@ -178,6 +181,24 @@ public class LogementPot : MonoBehaviour
             ReservoirLocked?.Invoke(gunGrab.firstInteractorSelecting); // le clic et la vibration dans la main du pistolet
             return;
         }
+    }
+
+    // L'écart entre deux colliders (0 s'ils se touchent). Approché en allant deux fois au point le plus proche de l'autre :
+    // juste pour des boîtes (le pistolet et les pots en sont).
+    private static float Ecart(Collider a, Collider b)
+    {
+        Vector3 surA = a.ClosestPoint(b.bounds.center);
+        Vector3 surB = b.ClosestPoint(surA);
+        surA = a.ClosestPoint(surB);
+        return Vector3.Distance(surA, surB);
+    }
+
+    // Le pot sorti du pistolet : il se cogne de nouveau contre lui, et peut être reclipsé en le tapant.
+    private void RendreCollisions()
+    {
+        if (sortant != null && sortant.GrabCollider != null)
+            Physics.IgnoreCollision(gunCollider, sortant.GrabCollider, false);
+        sortant = null;
     }
 
     // Note la rotation et la position de la main au départ du geste (pour mesurer ensuite la torsion et le tirage).
@@ -219,7 +240,10 @@ public class LogementPot : MonoBehaviour
     {
         if (attached != null)
         {
-            Physics.IgnoreCollision(gunCollider, attached.GrabCollider, false);
+            // Les collisions reviennent seulement une fois le pot sorti du pistolet (LateUpdate) :
+            // sinon le pistolet, encore dedans, le repousserait d'un coup.
+            RendreCollisions();
+            sortant = attached;
             attached.SetOnRail(false);
         }
 
@@ -244,6 +268,7 @@ public class LogementPot : MonoBehaviour
     {
         gunGrab.selectFilters.Remove(potFirst);
         Detach();
+        RendreCollisions();
     }
 
     // Une main qui touche le pot clipsé prend le pot, pas le pistolet (sauf si elle tient déjà le pistolet).
