@@ -16,7 +16,7 @@ public class LogementPot : MonoBehaviour
     [SerializeField, Min(0.01f)] private float captureRadius = 0.065f;
     [SerializeField, Range(5f, 180f)] private float clipAngle = 15f;    // de combien tourner pour clipser
     [SerializeField, Min(0.01f)] private float pullDistance = 0.04f;   // de combien tirer (en m) pour l'enlever
-    [SerializeField] private Vector3 boiteContact = new Vector3(0.08f, 0.08f, 0.08f); // la boîte autour du logement qui clipse un pot tapé
+    [SerializeField] private Vector3 boiteContact = new Vector3(0.03f, 0.03f, 0.03f); // la boîte autour du logement qui clipse un pot tapé
 
     [Header("Retour sonore")]
     [SerializeField] private AudioClip sonRetrait;
