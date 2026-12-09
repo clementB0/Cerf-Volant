@@ -6,6 +6,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 // Le pot se pose sur le pistolet (au point d'insertion), puis on le tourne sur lui-même
 // (d'un côté ou de l'autre, un petit geste suffit) pour le clipser. Pour l'enlever : on le reprend et on le tire.
+// Méthode rapide : pistolet en main, on tape un pot posé (pas tenu) avec le logement : il se clipse tout seul.
 [DisallowMultipleComponent]
 public class LogementPot : MonoBehaviour
 {
@@ -15,6 +16,7 @@ public class LogementPot : MonoBehaviour
     [SerializeField, Min(0.01f)] private float captureRadius = 0.065f;
     [SerializeField, Range(5f, 180f)] private float clipAngle = 15f;    // de combien tourner pour clipser
     [SerializeField, Min(0.01f)] private float pullDistance = 0.04f;   // de combien tirer (en m) pour l'enlever
+    [SerializeField] private Vector3 boiteContact = new Vector3(0.08f, 0.08f, 0.08f); // la boîte autour du logement qui clipse un pot tapé
 
     [Header("Retour sonore")]
     [SerializeField] private AudioClip sonRetrait;
@@ -23,6 +25,8 @@ public class LogementPot : MonoBehaviour
     private XRSelectFilterDelegate potFirst;
     private PotPeinture attached;
     private PotPeinture lastRemoved;
+    private PotPeinture retireRecemment;                    // pas reclipsé au contact tant qu'il n'est pas sorti de la boîte
+    private readonly Collider[] touches = new Collider[16];  // ce que la boîte de contact touche (réutilisé à chaque image)
     private IXRSelectInteractor twistingHand;
     private Quaternion lastHandRotation;
     private Vector3 handStart;
@@ -54,6 +58,8 @@ public class LogementPot : MonoBehaviour
         if (attached == null)
         {
             FindCandidate();
+            if (attached == null)
+                ClipserAuContact();
             return;
         }
 
@@ -98,7 +104,7 @@ public class LogementPot : MonoBehaviour
             // Seul le retrait volontaire d’un pot clipsé déclenche le son.
             if (sonRetrait != null)
                 AudioSource.PlayClipAtPoint(sonRetrait, insertionPoint.position, 0.8f);
-            lastRemoved = attached;
+            lastRemoved = retireRecemment = attached;
             Detach();
             ReservoirRemoved?.Invoke(lastRemoved);
             return;
@@ -143,6 +149,35 @@ public class LogementPot : MonoBehaviour
         BeginTwist(attached.Grab.firstInteractorSelecting);
         PlaceInSeat();
         ReservoirPlaced?.Invoke();
+    }
+
+    // Appelée à chaque image tant qu'aucun pot n'est posé : si le pistolet est en main et que sa boîte de contact
+    // touche un pot posé (pas tenu), le pot est clipsé d'un coup, sans geste de torsion.
+    private void ClipserAuContact()
+    {
+        if (gunGrab == null || !gunGrab.isSelected)
+            return;
+        int nombre = Physics.OverlapBoxNonAlloc(insertionPoint.position, boiteContact * 0.5f, touches,
+            insertionPoint.rotation, ~0, QueryTriggerInteraction.Collide);
+        if (retireRecemment != null && Array.IndexOf(touches, retireRecemment.GrabCollider, 0, nombre) < 0)
+            retireRecemment = null; // sorti de la boîte : il pourra de nouveau être clipsé en le tapant
+
+        foreach (var reservoir in compatibleReservoirs)
+        {
+            if (reservoir == null || reservoir == retireRecemment || !reservoir.isActiveAndEnabled ||
+                reservoir.OnRail || reservoir.Grab.isSelected ||
+                Array.IndexOf(touches, reservoir.GrabCollider, 0, nombre) < 0)
+                continue;
+
+            attached = reservoir;
+            attached.SetOnRail(true);
+            Physics.IgnoreCollision(gunCollider, attached.GrabCollider, true);
+            locked = true;
+            seatAngle = clipAngle;
+            PlaceInSeat();
+            ReservoirLocked?.Invoke(gunGrab.firstInteractorSelecting); // le clic et la vibration dans la main du pistolet
+            return;
+        }
     }
 
     // Note la rotation et la position de la main au départ du geste (pour mesurer ensuite la torsion et le tirage).
